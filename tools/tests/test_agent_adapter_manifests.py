@@ -68,3 +68,19 @@ class DSHAdapterTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WorkBuddyAdapterTests(unittest.TestCase):
+    def test_skill_only_manifest_is_registered_and_experts_are_deferred(self):
+        registry = json.loads((ROOT / "adapters/targets.json").read_text(encoding="utf-8"))
+        target = next(item for item in registry["targets"] if item["id"] == "workbuddy")
+        self.assertEqual(target["adapter_manifest"], "adapters/workbuddy/adapter.json")
+        self.assertIn("deferred", target["role_mode"].casefold())
+        manifest = json.loads((ROOT / target["adapter_manifest"]).read_text(encoding="utf-8"))
+        self.assertEqual([package["name"] for package in manifest["packages"]], ["omni-game-studio-skills"])
+        readme = (ROOT / "adapters/workbuddy/README.md").read_text(encoding="utf-8")
+        self.assertIn("deferred", readme)
+        self.assertIn("not included", readme)
+        self.assertIn("AgentTool", readme)
+        self.assertIn("deferred", readme[readme.index("including"):].casefold())
+        self.assertNotIn("MCP server is required", readme)

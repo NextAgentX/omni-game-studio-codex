@@ -1,0 +1,266 @@
+{
+  "cocos-engineering": {
+    "display_name": "Cocos 游戏开发",
+    "display_name_en": "Cocos Engineering",
+    "description_zh": "Cocos 游戏开发相关的游戏开发与制作指导。",
+    "description_en": "Cocos Creator 3.x engineering — project architecture, TypeScript layering, rendering and performance optimization, package size and subpackaging, mini game and native build pipelines, hot update, SDK bridging. Use for any Cocos Creator code, performance, package size or build target question.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "copyright-filing": {
+    "display_name": "软件著作权申报",
+    "display_name_en": "Copyright Filing",
+    "description_zh": "统筹中国游戏软件著作权登记流程，涵盖名称、材料、风险审查与申报指导。",
+    "description_en": "Orchestrate China software copyright (软件著作权 / 软著) registration for a game project — lock the software name, generate compliant source-code and manual documents, run risk audit and beginner guidance in parallel, and assemble a submission-ready package. Use when 用户要申请软著、准备申报材料、查名称能否用、第一次办需要照着做的指导，或游戏做完要确权、上架前补资质时。",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "copyright-filing-guide": {
+    "display_name": "软著申报指南",
+    "display_name_en": "Copyright Filing Guide",
+    "description_zh": "生成面向首次办理者的软件著作权申报步骤指南。",
+    "description_en": "把软件著作权申报翻译成第一次办的人照着点、照着交就能走完的单文件 HTML 指导报告与常见问题解答。用于用户第一次办软著、想知道先交什么后交什么、需要材料状态表与分步操作清单，或路由到 W4 只要小白指导报告的场景。",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "copyright-material-kit": {
+    "display_name": "软著申报材料",
+    "display_name_en": "Copyright Material Kit",
+    "description_zh": "扫描项目并生成软件著作权源程序、说明书及申报材料清单。",
+    "description_en": "软著申报材料工程师能力线：扫描游戏项目源码、按 60 页口径摊平分页生成源程序文档，并产出软件说明书、申请表填写信息与材料清单，统一三处名称版本与占位清点。Use when 用户要为游戏项目办理软件著作权登记、需要源程序文档分页或说明书与申请表信息稿；适合 W3 只做材料、W5 材料复核修补、W7 改名后重做材料，需要把项目目录加工成可提交材料时使用。",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "copyright-risk-audit": {
+    "display_name": "软著风险审查",
+    "display_name_en": "Copyright Risk Audit",
+    "description_zh": "按风险项审查软件著作权申报材料并给出整改建议。",
+    "description_en": "Use when 需要在软著申报 Phase 2 做提交前风险体检，或用户问这批材料能不能交、还差什么、有没有踩代理坑；按 12 项风险逐条红黄绿分级并给具体规避动作，输出能交 / 不能交 / 补什么再交的明确结论与提交前自评表，红线高危项原文单列交主理人汇编。",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-accessibility": {
+    "display_name": "游戏无障碍设计",
+    "display_name_en": "Game Accessibility",
+    "description_zh": "游戏无障碍设计相关的游戏开发与制作指导。",
+    "description_en": "Design and verify game accessibility for visual, auditory, motor, cognitive, and input needs across target platforms. Use when adding accessible options, reviewing UI and core gameplay paths, planning assistive-input support, or assessing subtitles, contrast, motion, flashing, remapping, and play testing.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-account-security": {
+    "display_name": "游戏账号安全",
+    "display_name_en": "Game Account Security",
+    "description_zh": "游戏账号安全相关的游戏开发与制作指导。",
+    "description_en": "Threat-model and verify game account protection, server-authoritative integrity, anti-abuse controls, evidence handling, and appeals. Use for login/session risk, save or currency tampering, replay and automation abuse, reward fraud, moderation escalation, or designing prevention, detection, and response.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-animation-production": {
+    "display_name": "游戏动画制作",
+    "display_name_en": "Game Animation Production",
+    "description_zh": "游戏动画制作相关的游戏开发与制作指导。",
+    "description_en": "Create or integrate game animation and VFX from AI-generated sprite sheets, image sequences, or available video-generation tools; validate frames, timing, and engine integration. Use when a game needs character, UI or VFX animation, when turning a sprite sheet or GIF into engine frames, or when animation timing and frame consistency look wrong.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-art-direction": {
+    "display_name": "游戏美术方向",
+    "display_name_en": "Game Art Direction",
+    "description_zh": "游戏美术方向相关的游戏开发与制作指导。",
+    "description_en": "Define game visual style, UI/UX visual systems, asset specs and atlas strategy, shader and VFX direction, and per-tier quality scaling. Use when deciding art style, designing game UI, specifying texture and asset budgets, or planning low-end device downgrades.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-art-production": {
+    "display_name": "游戏美术制作",
+    "display_name_en": "Game Art Production",
+    "description_zh": "游戏美术制作相关的游戏开发与制作指导。",
+    "description_en": "Produce release-grade 2D game art with AI image generation plus post-processing — style bible, per-asset prompts, consistency control, background keying, spec-compliant resizing, nine-slice validation and final asset gate. Use when the user needs real shippable art instead of placeholder rectangles.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-audio-design": {
+    "display_name": "游戏音频设计",
+    "display_name_en": "Game Audio Design",
+    "description_zh": "游戏音频设计相关的游戏开发与制作指导。",
+    "description_en": "Design game music and sound effects, build interactive audio event maps, set audio compression and memory budgets, and handle cross-platform audio quirks. Use when planning game audio, mapping sound effects to gameplay events, shrinking audio package size, or debugging audio not playing on mobile, mini game or Web targets.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-audio-production": {
+    "display_name": "游戏音频制作",
+    "display_name_en": "Game Audio Production",
+    "description_zh": "游戏音频制作相关的游戏开发与制作指导。",
+    "description_en": "Generate and integrate game sound effects and music using available AI audio tools or the bundled ElevenLabs adapter; validate loops, formats, provenance, and engine playback. Use when a game needs real sound effects or BGM, when AI audio must be produced and registered, or when audio does not play on a target platform.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-community-operations": {
+    "display_name": "游戏社区运营",
+    "display_name_en": "Game Community Operations",
+    "description_zh": "游戏社区运营相关的游戏开发与制作指导。",
+    "description_en": "Use when a game team is establishing or improving a player community, creator program, UGC activity, moderation policy, crisis escalation, or a feedback loop from players to the product team.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-data-analysis": {
+    "display_name": "游戏数据分析",
+    "display_name_en": "Game Data Analysis",
+    "description_zh": "游戏数据分析相关的游戏开发与制作指导。",
+    "description_en": "Analyze game telemetry and business data for retention, cohorts, progression funnels, economy, monetization, activities, releases, and experiments. Use when a user provides game data or asks why a metric changed; distinguish data quality, descriptive evidence, and causal claims.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-economy-design": {
+    "display_name": "游戏经济设计",
+    "display_name_en": "Game Economy Design",
+    "description_zh": "游戏经济设计相关的游戏开发与制作指导。",
+    "description_en": "Design and balance game economies, progression costs, currencies, rewards, sinks, transfers, and reproducible numeric tables. Use when building or reviewing an economy model, progression curve, reward schedule, or balance handoff; use game-data-analysis for live telemetry and post-release diagnosis.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-growth-marketing": {
+    "display_name": "游戏增长营销",
+    "display_name_en": "Game Growth Marketing",
+    "description_zh": "游戏增长营销相关的游戏开发与制作指导。",
+    "description_en": "Diagnose game user acquisition funnels and improve app-store listing discoverability and conversion through evidence-led hypotheses and experiments. Use for UA creative/channel diagnosis, store metadata, keyword research, product-page experiments, or localized store assets; actual console data and platform access must be supplied by the project.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-localization": {
+    "display_name": "游戏本地化",
+    "display_name_en": "Game Localization",
+    "description_zh": "游戏本地化相关的游戏开发与制作指导。",
+    "description_en": "Prepare a game for localization and run localization QA across languages, UI, narrative, store materials, and target builds. Use when planning new locales, handing off strings, adapting player-facing content, or diagnosing localization defects; human linguistic and in-build review remain required.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-narrative-design": {
+    "display_name": "游戏叙事设计",
+    "display_name_en": "Game Narrative Design",
+    "description_zh": "游戏叙事设计相关的游戏开发与制作指导。",
+    "description_en": "Design core gameplay loops, systems, level pacing, narrative structure and retention hypotheses for a game. Use when writing a GDD, evaluating a gameplay idea, designing levels, or structuring story and worldbuilding. Route detailed economy ledgers to game-economy-design and post-release metrics to game-data-analysis.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-networking-design": {
+    "display_name": "游戏联网设计",
+    "display_name_en": "Game Networking Design",
+    "description_zh": "游戏联网设计相关的游戏开发与制作指导。",
+    "description_en": "Design and review multiplayer game architecture, authority, synchronized state, session lifecycle, latency behavior, abuse boundaries, and network acceptance criteria across engines. Use when a game needs online co-op, competitive multiplayer, matchmaking, reconnect, or networked state; verify every engine API against the project's exact version.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-online-backend": {
+    "display_name": "游戏在线后端",
+    "display_name_en": "Game Online Backend",
+    "description_zh": "游戏在线后端相关的游戏开发与制作指导。",
+    "description_en": "Design and verify trusted online game services for accounts, saves, inventories, purchases, leaderboards, configuration, and operations. Use when a game needs a backend, server-authoritative state, durable transactions, recovery, or version-compatible online services.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-production-pipeline": {
+    "display_name": "游戏制作全流程",
+    "display_name_en": "Game Production Pipeline",
+    "description_zh": "按阶段门推进游戏从创意、设计、实现、验证到发行的制作流程。",
+    "description_en": "Run an end-to-end game production pipeline with hard stage gates — idea to brief, GDD, tech plan, art and audio specs, placeholder assets, a compilable project from templates, online backend and telemetry checks, accessibility verification, build validation, and release plan. Use when the user wants the whole flow from an idea to a shippable build, not just one document.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-qa-testing": {
+    "display_name": "游戏测试与质量保障",
+    "display_name_en": "Game Qa Testing",
+    "description_zh": "游戏测试与质量保障相关的游戏开发与制作指导。",
+    "description_en": "Build game test strategy and cases, real-device compatibility matrices, early gameplay playtest evidence, performance and stability acceptance criteria, regression suites, and release go/no-go judgments. Use when planning how to test a game, covering device compatibility, verifying performance targets, or deciding whether a build is shippable.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-release-liveops": {
+    "display_name": "游戏发行与运营",
+    "display_name_en": "Game Release Liveops",
+    "description_zh": "游戏发行与运营相关的游戏开发与制作指导。",
+    "description_en": "\"Plan and execute multiplatform game release — WeChat and Douyin mini games, Android, iOS, HarmonyOS, Windows, Web and Linux: package limits, required qualifications, review pitfalls, store listings, launch schedules and live operations. Use when preparing to ship, fixing a rejected submission, or planning platform rollout order.\"",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-technical-art": {
+    "display_name": "游戏技术美术",
+    "display_name_en": "Game Technical Art",
+    "description_zh": "游戏技术美术相关的游戏开发与制作指导。",
+    "description_en": "Bridge game art and engine implementation with asset budgets, import pipelines, shaders, VFX, LOD and target-device profiling plans. Use when defining or reviewing technical art requirements, 3D asset handoff, rendering cost, or art-to-engine validation; it does not generate or rig complete 3D models.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "game-telemetry-engineering": {
+    "display_name": "游戏数据遥测",
+    "display_name_en": "Game Telemetry Engineering",
+    "description_zh": "游戏数据遥测相关的游戏开发与制作指导。",
+    "description_en": "Design, instrument, verify, and monitor game telemetry from client events through delivery and aggregation. Use when adding analytics events, checking event schemas, fixing missing or duplicated events, planning offline retries, or validating a telemetry pipeline before analysis.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "godot-engineering": {
+    "display_name": "Godot 游戏开发",
+    "display_name_en": "Godot Engineering",
+    "description_zh": "Godot 游戏开发相关的游戏开发与制作指导。",
+    "description_en": "Engineer games in Godot 4 — inspect and extend projects, structure scenes and resources, implement gameplay, profile performance, and configure exports. Use when the project uses Godot.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "multiplatform-release": {
+    "display_name": "多平台发行参考",
+    "display_name_en": "Multiplatform Release",
+    "description_zh": "查询游戏引擎、多平台能力、发布约束与发行清单。",
+    "description_en": "Reference library for multiplatform game engineering — Cocos/Unity/Godot capability matrix, standalone browser-native Three.js Web guidance, platform package and compliance constraints, per-platform release checklists, and project structure conventions. Use whenever you need concrete platform limits, engine support status, release checklists or project layout guidance.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "omni-game-studio": {
+    "display_name": "全能游戏工作室",
+    "display_name_en": "Omni Game Studio",
+    "description_zh": "统筹游戏设计、制作、工程、运营与发行工作。",
+    "description_en": "Orchestrate game production across Cocos Creator, Unity, Godot and Unreal Engine 5, plus standalone Three.js browser games — design, economy, technical art, multiplayer, online backend and telemetry, account security, accessibility, engineering, audio, QA, localization, WeChat mini-game operations, growth, release and data analysis. Use when planning a game, choosing a stack, preparing online operations, integrating art, porting platforms, fixing performance, or preparing a release.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "software-name-checker": {
+    "display_name": "软件名称查重",
+    "display_name_en": "Software Name Checker",
+    "description_zh": "对软件名称进行查重、规则审查和商标冲突预检。",
+    "description_en": "Use when 需要在软著申报 Phase 0.5 锁定软件全称前做名称查重与商标冲突预检，或用户询问名字能否直用、是否重名、要不要改名；离线跑 13 项命名规则与独创性评分，给出可以直用 / 建议微调 / 必须改名三档结论与备选名，只查名称不改名字、不顺手做材料。",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "threejs-engineering": {
+    "display_name": "Three.js 游戏开发",
+    "display_name_en": "Threejs Engineering",
+    "description_zh": "Three.js 游戏开发相关的游戏开发与制作指导。",
+    "description_en": "Build and maintain standalone browser games with Three.js, JavaScript and Vite. Use when the target is a browser-native WebGL/WebGPU game, a small static web game, or a lightweight procedural 3D prototype. Do not use for Cocos, Unity, Godot or Unreal projects that export to Web.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "unity-engineering": {
+    "display_name": "Unity 游戏开发",
+    "display_name_en": "Unity Engineering",
+    "description_zh": "Unity 游戏开发相关的游戏开发与制作指导。",
+    "description_en": "Engineer games in Unity — inspect and extend projects, design architecture, implement gameplay and tools, profile performance, reduce package size, and configure platform builds. Use when the project uses Unity.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "unreal-engineering": {
+    "display_name": "Unreal 游戏开发",
+    "display_name_en": "Unreal Engineering",
+    "description_zh": "Unreal 游戏开发相关的游戏开发与制作指导。",
+    "description_en": "Engineer games in Unreal Engine 5 — inspect and extend C++/Blueprint projects, design module and directory structure, implement the Gameplay Framework, profile performance, and configure BuildCookRun packaging. Use when the project uses Unreal Engine.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  },
+  "wechat-minigame-operations": {
+    "display_name": "微信小游戏运营",
+    "display_name_en": "Wechat Minigame Operations",
+    "description_zh": "微信小游戏运营相关的游戏开发与制作指导。",
+    "description_en": "Plan and review WeChat mini-game platform operations covering discovery, sharing entry paths, review readiness, staged releases, and version analytics. Use for a WeChat mini-game launch, rejected submission, sharing-loop diagnosis, release planning, or post-release operations using authorized console data.",
+    "version": "1.0.0",
+    "author": "AgentX"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "target_id": "workbuddy",
+  "packages": [
+    {
+      "name": "omni-game-studio-skills",
+      "files": [
+        {"source": "adapters/workbuddy/generated/skills", "destination": "skills"},
+        {"source": "adapters/workbuddy/README.md", "destination": "README.md"}
+      ]
+    }
+  ]
+}
