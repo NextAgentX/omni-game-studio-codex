@@ -5,11 +5,11 @@ description: Create or integrate game animation and VFX from AI-generated sprite
 
 # AI 游戏动效与动画
 
-根据任务选择形式：UI 微动效与受击反馈优先引擎补间或粒子；角色动作、爆炸和特效可使用 AI 生成的动画 GIF，或生成精灵表再切帧。OpenAI Images API 的 GPT Image 2.6 支持 GIF 生成（2–16 帧），需要模型和组织具备相应权限。复杂视频运动只能使用当前实际可用的视频生成工具；不要假设 Codex 文本模型或脚本会生成视频。
+根据任务选择形式：UI 微动效与受击反馈优先引擎补间或粒子；角色动作、爆炸和特效可使用 AI 生成的动画 GIF，或生成精灵表再切帧。OpenAI Images API 的 GPT Image 2.6 支持 GIF 生成（2–16 帧），需要模型和组织具备相应权限。复杂视频运动只能使用当前实际可用的视频生成工具；不要假设文本模型或通用脚本会生成视频。
 
-Codex 会话中可用图像生成技能时，默认使用内置工具生成或编辑，不需要 API key。插件的直接 API 脚本需在用户明确选择 API 生成且本地配置 key 后调用；GIF 功能依赖模型权限，也可能产生费用。
+优先查询并使用当前宿主实际可用的原生图像生成或编辑工具。原生工具不可用时，插件直接 API 脚本仅在用户明确选择且本地凭据、模型权限与费用已确认后调用；GIF 功能依赖模型权限，也可能产生费用。宿主名称与路径差异见 [references/host-tool-map.md](../../references/host-tool-map.md)。
 
-内置工具的默认生成文件保存在 `$CODEX_HOME/generated_images/`。项目素材要先复制原图到仓库 `doc/temp/`，再做裁切或切帧；运行时文件也保留一份。不要假设内置工具有指定保存路径的参数。
+原生工具的生成结果可能返回图像、保存到默认目录或支持指定路径；逐次确认实际输出，不推定工具名称或保存行为。Codex 的默认生成目录见 [references/host-tool-map.md](../../references/host-tool-map.md)。项目素材要先复制原图到仓库 `doc/temp/`，再做裁切或切帧；运行时文件也保留一份。
 
 ## 生成
 

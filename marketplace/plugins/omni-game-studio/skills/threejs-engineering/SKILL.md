@@ -41,7 +41,7 @@ npm run dev
 npm run build
 ```
 
-如需调用插件的构建体积报告，先用 `codex plugin list` 找到插件根目录，再运行 `python <plugin-root>/scripts/build_check.py --project <game-root> --run`。
+如需调用插件的构建体积报告，先用当前宿主可用的资源发现方式找到插件根目录，再运行 `python <plugin-root>/scripts/build_check.py --project <game-root> --run`。Codex 的发现命令见 [references/host-tool-map.md](../../references/host-tool-map.md)。
 
 ## 实现约定
 

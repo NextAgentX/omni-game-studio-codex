@@ -12,7 +12,7 @@ description: Produce release-grade 2D game art with AI image generation plus pos
 按顺序确认，不要假设：
 
 1. 先检查当前会话可用的原生图像生成或编辑工具，并在可用时直接调用；不要只写提示词。
-2. Codex 的图像生成技能默认使用内置 `image_gen` 工具，不需要 API key。若用户明确选择直接 API 路线，可用下方插件适配器；该路线需单独配置 key 和模型权限。
+2. 原生工具不可用时，只有在用户明确选择 API 路线、并已确认凭据、模型权限与费用后，才使用下方插件适配器。宿主工具名称与路径差异见 [references/host-tool-map.md](../../references/host-tool-map.md)。
 3. 都不行就明确告知：**这条路当前产不出正式美术**，不要用脚本画方块冒充
 
 ### OpenAI Images API（可选）
@@ -24,9 +24,9 @@ python scripts/gen_ai_image.py --prompt "single centered hand-painted blue space
 python scripts/gen_ai_image.py --prompt "A tiny green robot waves, then turns and walks away; clean looping pixel-art animation" --format gif --frames 8 --frame-duration-ms 100 --out assets/animation/robot.gif --backup-dir doc/temp
 ```
 
-内置 `image_gen` 的默认保存位置在 `$CODEX_HOME/generated_images/`。面向当前项目的图片生成后，马上将原图副本保存到项目规则指定的备份目录（此项目是 `doc/temp/`），再进行裁切、缩放、抠图等处理；最终资源也留在运行时资源目录。不要假设内置工具支持直接指定文件路径。
+部分宿主原生图像工具会把结果写入默认生成目录，另一些可直接回传图像或提供保存能力；不要假设工具名称、保存位置或路径参数。Codex 的默认目录见 [references/host-tool-map.md](../../references/host-tool-map.md)。面向当前项目的图片生成后，马上将原图副本保存到项目规则指定的备份目录（此项目是 `doc/temp/`），再进行裁切、缩放、抠图等处理；最终资源也留在运行时资源目录。
 
-`--format gif` 使用模型生成的 2–16 帧短动画，不等同于经过游戏优化的精灵表；GIF 预览资格、尺寸限制与支持模型以[官方图像 API 文档](https://developers.openai.com/api/reference/resources/images/methods/generate)为准。需要逐帧控制时生成静态精灵表并使用 `game-animation-production`。Codex 会话内置图像生成工具可直接生成或编辑图像；它与该脚本的 API 密钥配置分开。
+`--format gif` 使用模型生成的 2–16 帧短动画，不等同于经过游戏优化的精灵表；GIF 预览资格、尺寸限制与支持模型以[官方图像 API 文档](https://developers.openai.com/api/reference/resources/images/methods/generate)为准。需要逐帧控制时生成静态精灵表并使用 `game-animation-production`。原生图像工具与该脚本的 API 凭据配置相互独立。
 
 ## 第 1 步：先做风格圣经（决定成败的一步）
 

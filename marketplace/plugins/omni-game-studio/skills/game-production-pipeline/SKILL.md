@@ -7,7 +7,7 @@ description: Run an end-to-end game production pipeline with hard stage gates �
 
 把一个想法推进到**可构建产物 + 发布方案**。每个阶段有固定工件、固定路径、可执行的门禁，不允许跳阶段。
 
-以下角色是可选分工：仅在当前环境支持且允许委派时使用；否则由当前助手直接完成。按用户实际授权和项目阶段选择工作范围。状态脚本只检查文档标题和 TODO，不会自动检查资源、实际构建或真机验证；这些需要分别执行并记录结果。
+以下角色是可选分工：先检查当前宿主是否提供角色委派能力，以及相应角色是否已安装、可调用且获准使用；满足时按用户授权和项目阶段分派，否则由当前助手直接完成。宿主能力与路径差异见 [references/host-tool-map.md](../../references/host-tool-map.md)。状态脚本只检查文档标题和 TODO，不会自动检查资源、实际构建或真机验证；这些需要分别执行并记录结果。
 
 制作的五阶段、G1–G5 里程碑、Sprint 循环和团队规模裁剪见 [references/production-cycle.md](references/production-cycle.md)。下表七个阶段是文档工件子门禁，与制作里程碑不是一一对应。
 
@@ -31,7 +31,7 @@ description: Run an end-to-end game production pipeline with hard stage gates �
 
 ## 工具（插件自带，用 python 直接调）
 
-脚本目录 = 本插件根下的 `scripts/`。若不确定绝对路径，先 `codex plugin list` 找到插件路径。
+脚本目录 = 本插件根下的 `scripts/`。按当前宿主可用的插件资源发现能力定位插件根目录；宿主专用查询命令见 [references/host-tool-map.md](../../references/host-tool-map.md)。
 
 | 用途 | 命令 |
 |------|------|
@@ -102,7 +102,7 @@ python scripts/omni_state.py checkpoint --root . --task "立项" --next "写 bri
 派 `game-art-director` 出 `docs/03-art.md` 与 `assets/manifest.json`，并按 `game-art-production` 技能执行：
 
 1. **先做风格圣经** `docs/art-style-bible.md`：一段固定风格锚定文本 + 色板 + 禁止项
-2. **逐资产生成**：调用当前会话图像工具或已配置的 AI 图片 API，按需生成变体；需要透明背景时请求透明输出，遵守项目图片备份规则。动画按 `game-animation-production` 生成 GIF 或精灵表并检查切帧。
+2. **逐资产生成**：优先使用当前会话可用的原生图像生成或编辑工具；不可用时，仅在用户选择且凭据、权限和费用已明确后使用已配置的 AI 图片 API，按需生成变体；需要透明背景时请求透明输出，遵守项目图片备份规则。动画按 `game-animation-production` 生成 GIF 或精灵表并检查切帧。
 3. **后处理成规格**：
 
 ```bash
@@ -120,7 +120,7 @@ python scripts/process_art.py --in raw/btn_raw.png --out assets/art/ui/ui_btn_pr
 
 派 `game-audio-designer` 出 `docs/04-audio.md`，并按 `game-audio-production` 技能选路线：
 
-- **路线 A（AI 生成）**：优先使用当前可用的音频生成工具；或使用 `gen_ai_audio.py` 接 ElevenLabs API，详见 `game-audio-production`。服务的密钥、权限、计费和授权需事先明确。
+- **路线 A（AI 生成）**：优先使用当前会话可用的原生音频生成工具；或仅在用户选择且服务凭据、权限、计费和授权已明确后，使用 `gen_ai_audio.py` 接 ElevenLabs API，详见 `game-audio-production`。
 - **路线 B（8-bit，离线零成本）**：
 
 ```bash
