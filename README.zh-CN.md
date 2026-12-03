@@ -78,6 +78,10 @@ python scripts/copyright_audit.py --root copyright-out --name "星轨塔防游�
 
 按 [INSTALL.md](INSTALL.md) 从 GitHub 插件市场直接安装 `omni-game-studio`，并从仓库在线升级；也可选择本地克隆安装。指南包含 Windows 和类 Unix 命令、从本地市场迁移的方法、可选专业角色、媒体生成配置，以及会话工具与 API 凭证的区别。
 
+#### 其他 Agent 工具
+
+Codex 仍是参考包。仓库还提供 Claude Code、DSH、WorkBuddy 和 TRAE 的可构建适配包；安装和升级步骤见 [INSTALL.md](INSTALL.md)，各宿主包详情见 [adapters/](adapters/README.md)。当前状态均为 **packaged**，尚无干净会话的运行时行为验证。WorkBuddy 目前只提供 Skills，Expert Team 暂缓。
+
 #### 在游戏项目中使用
 
 1. 在 Codex 中打开游戏项目根目录，让它检查真实引擎版本、文件和构建方式。

@@ -58,6 +58,61 @@ codex plugin add omni-game-studio@omni-game-studio-plugins
 codex plugin list
 ```
 
+## 其他 Agent 工具
+
+除 Codex App/CLI 外，仓库还提供 Claude Code、DeepSeek Harness (DSH)、WorkBuddy 和 TRAE 的本地适配包。`packaged` 表示包文件可构建，不代表已在对应宿主的干净会话中验证；目前这四个宿主均没有运行时行为验证记录。各适配器的详细说明见 [adapters/](adapters/README.md)。
+
+| 宿主 | 包内容 | 状态与限制 |
+|---|---|---|
+| Claude Code | 33 个技能、25 个生成的 Agent | `packaged`；本地插件目录可加载，市场发布源尚未定义 |
+| DSH | 33 个共享技能，安装到 `.agents/skills/` 直接子目录 | `packaged`；子代理需要宿主另行配置 Provider；不提供通用角色文件 |
+| WorkBuddy | 双语元数据的 Skill ZIP-ready 目录 | `packaged`；每个技能单独打包；Expert/Expert Team 暂缓 |
+| TRAE IDE | 33 个技能、25 个 Markdown Agent | `packaged`；启用 Subagents Directory beta 后发现角色 |
+
+### Claude Code
+
+在仓库根目录构建本地插件。每次构建使用新的输出目录：
+
+```powershell
+python tools/generate_agent_adapter_roles.py --host claude-code --out-dir adapters/claude-code/agents
+python tools/build_agent_packages.py --target claude-code --out build/agent-packages-claude-01
+claude --plugin-dir build/agent-packages-claude-01/claude-code/omni-game-studio
+```
+
+更新时重新生成角色并使用新的 `--out` 路径，再以新路径启动 Claude Code。卸载本地目录包时关闭以该 `--plugin-dir` 启动的会话即可。市场安装需要一个已发布并添加到 Claude Code 的 Marketplace；本仓库尚未发布该市场，因此不要把本地加载当作 Marketplace 安装。
+
+### DeepSeek Harness (DSH)
+
+构建后把 `.agents/skills/` 中的每个技能目录直接复制到目标项目 `.agents/skills/`：
+
+```powershell
+python tools/build_agent_packages.py --target dsh --out build/agent-packages-dsh-01
+```
+
+复制源为 `build/agent-packages-dsh-01/dsh/omni-game-studio/.agents/skills/`。目标布局应为 `.agents/skills/<skill-name>/SKILL.md`，不要额外套一层适配器目录。更新时构建到新的空输出目录，覆盖同名技能并手动移除已从发行包删除的旧技能；卸载时只移除这 33 个适配器提供的技能目录。技能发现需要 DSH 的 filesystem provider 与 skill consumer。`ctx.subagents` Provider 和 `dsh-tool-subagent` 是独立宿主配置，本包不安装或启用它们。
+
+### WorkBuddy
+
+先从 canonical skill 正文生成 WorkBuddy 元数据，再构建：
+
+```powershell
+python tools/generate_workbuddy_packages.py
+python tools/build_agent_packages.py --target workbuddy --out build/agent-packages-workbuddy-01
+```
+
+输出在 `build/agent-packages-workbuddy-01/workbuddy/omni-game-studio-skills/skills/<skill-name>/`。每个 `<skill-name>/` 是单独的 ZIP-ready Skill；一次只打包/导入一个技能目录，使 ZIP 根目录直接包含 `SKILL.md`。更新时重新生成并构建到新目录，再导入更新后的技能；卸载在 WorkBuddy 客户端/已安装 Skill 的管理界面完成。Open Platform 上传、审核与 Marketplace 发布是单独步骤。此适配器只包含 Skills；Expert 和 Expert Team 暂缓，不需要 Connector 或 MCP。
+
+### TRAE IDE
+
+构建项目级技能与 Agent 文件：
+
+```powershell
+python tools/generate_agent_adapter_roles.py --host trae --out-dir adapters/trae/agents
+python tools/build_agent_packages.py --target trae --out build/agent-packages-trae-01
+```
+
+把包内 `.trae/skills/` 和 `.trae/agents/` 内容分别复制到项目同名目录。启用 TRAE IDE 的 **Subagents Directory** beta 设置后，宿主才会发现这些 Agent。更新时用新输出目录替换这 33 个技能目录和 25 个生成的 Markdown Agent；卸载时只删除这些文件，不要删除用户自有内容。全局 Agent 路径因 TRAE 客户端版本/地区版而异，先按 [TRAE 适配说明](adapters/trae/README.md)核对。
+
 ## Codex 桌面评审 hooks
 
 插件为 Codex 桌面配置了本地生命周期 hook，用于给三类证据缺失评审补充输出要求，并在最终答复不合格时最多触发两次自动返修。Hook 脚本位于 `marketplace/plugins/omni-game-studio/hooks/`；它只保存评审类型、重试次数和创建时间，不保存提示词或答复正文。

@@ -98,6 +98,10 @@ State the boundary honestly: Chinese software copyright registration is a **form
 
 Follow [INSTALL.md](INSTALL.md) to install `omni-game-studio` directly from the GitHub marketplace, upgrade it from the latest repository version, or use a local checkout. The guide includes Windows and Unix-like shell examples, migration from the local marketplace, optional specialist profiles, media-generation setup, and the distinction between session tools and API credentials.
 
+#### Other agent tools
+
+Codex remains the reference package. Buildable adapters are also available for Claude Code, DSH, WorkBuddy, and TRAE; install and update steps are in [INSTALL.md](INSTALL.md), with per-host package details in [adapters/](adapters/README.md). These adapters are marked **packaged**; clean-session runtime behavior has not been verified. WorkBuddy currently ships Skills only; Expert Teams are deferred.
+
 #### Use it in a game project
 
 1. Open the game project root in Codex so it can inspect the actual engine version, files, and build setup.
