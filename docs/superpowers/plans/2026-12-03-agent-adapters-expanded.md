@@ -49,25 +49,25 @@
 - Package components map to the canonical `skills/`, `scripts/`, and `templates/` directories.
 - Shell-specific hook commands include host-supported POSIX/PowerShell forms only when required by official docs.
 
-- [ ] **Step 1: Add one package-contract test per target**
+- [x] **Step 1: Add one package-contract test per target**
 
 Assert the native manifest exists, skill references resolve, role files are included only when supported, and optional capabilities carry their documented trust/preview/beta status.
 
-- [ ] **Step 2: Run the package-contract tests and verify they fail for missing adapters**
+- [x] **Step 2: Run the package-contract tests and verify they fail for missing adapters**
 
 Run: `python -m unittest tools.tests.test_agent_adapter_manifests.MarketplaceAdapterTests -v`
 Expected: FAIL for the eight missing adapter manifests.
 
-- [ ] **Step 3: Add native marketplace/extension packages**
+- [x] **Step 3: Add native marketplace/extension packages**
 
 Implement adapters for Antigravity, Cursor, Devin CLI, Factory Droid, Gemini CLI, GitHub Copilot CLI, Grok Build CLI, and Kimi Code. Preserve each host's plugin discovery and trust model.
 
-- [ ] **Step 4: Build all eight packages**
+- [x] **Step 4: Build all eight packages**
 
 Run: `python tools/build_agent_packages.py --target all --out build/agent-packages-expanded-1`
 Expected: each of the eight package directories contains its native manifest and shared skills; no package claims unsupported hooks/agents.
 
-- [ ] **Step 5: Run focused adapter tests**
+- [x] **Step 5: Run focused adapter tests**
 
 Run: `python -m unittest tools.tests.test_agent_adapter_manifests.MarketplaceAdapterTests -v`
 Expected: PASS.

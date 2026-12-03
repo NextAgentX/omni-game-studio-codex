@@ -55,6 +55,21 @@ class AgentAdapterGenerationTests(unittest.TestCase):
             self.assertEqual(other.read_text(encoding="utf-8"), "keep")
             self.assertEqual((nested / "older-role.md").read_text(encoding="utf-8"), "keep nested content")
 
+    def test_antigravity_roles_allow_required_tools_and_run_in_sandbox(self):
+        with tempfile.TemporaryDirectory() as directory:
+            generated = generate_roles(SOURCES, Path(directory), host="antigravity")
+            self.assertEqual(len(generated), 25)
+            for path in generated:
+                frontmatter = path.read_text(encoding="utf-8").split("---\n", 2)[1]
+                self.assertIn("mainAgent: false", frontmatter)
+                self.assertIn("subagent: true", frontmatter)
+                self.assertIn("commandExecutionPolicy: sandbox", frontmatter)
+                self.assertIn(
+                    "tools:\n  - read_file\n  - edit_file\n  - write_file\n"
+                    "  - run_command\n  - search_web\n  - send_message",
+                    frontmatter,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

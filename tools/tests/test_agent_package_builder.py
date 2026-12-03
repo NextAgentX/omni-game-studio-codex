@@ -50,6 +50,25 @@ class PackageBuilderTests(unittest.TestCase):
         self.assertEqual((outputs[0] / "content/two.txt").read_text(), "two")
         self.assertEqual((outputs[1] / "copy.txt").read_text(), "one")
 
+    def test_directory_copy_excludes_python_bytecode_and_cache_directories(self):
+        source = self.root / "script-tree"
+        (source / "__pycache__").mkdir(parents=True)
+        (source / "main.py").write_text("print('ok')", encoding="utf-8")
+        (source / "__pycache__" / "main.cpython-314.pyc").write_bytes(b"cached")
+        (source / "main.pyc").write_bytes(b"cached")
+        (source / "main.pyo").write_bytes(b"cached")
+        self._manifest("sample", [{"name": "skill", "files": [
+            {"source": "script-tree", "destination": "scripts"},
+        ]}])
+
+        [package] = build_packages(self.root, "sample", self.output)
+
+        packaged = package / "scripts"
+        self.assertTrue((packaged / "main.py").is_file())
+        self.assertFalse((packaged / "__pycache__").exists())
+        self.assertEqual(list(packaged.rglob("*.pyc")), [])
+        self.assertEqual(list(packaged.rglob("*.pyo")), [])
+
     def test_rejects_missing_and_traversing_sources(self):
         for source in ("missing", "../outside"):
             with self.subTest(source=source):

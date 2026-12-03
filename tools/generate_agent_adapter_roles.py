@@ -14,7 +14,7 @@ class RoleGenerationError(ValueError):
     """A source role cannot be rendered safely."""
 
 
-def render_role(source: Path) -> tuple[str, str]:
+def render_role(source: Path, host: str = "claude-code") -> tuple[str, str]:
     try:
         role = tomllib.loads(source.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as exc:
@@ -27,14 +27,26 @@ def render_role(source: Path) -> tuple[str, str]:
     if any(char in name for char in "\r\n"):
         raise RoleGenerationError(f"{source}: role name must be one line")
     # JSON string literals are valid YAML scalars and safely escape quotes/newlines.
-    document = f"---\nname: {json.dumps(name, ensure_ascii=False)}\ndescription: {json.dumps(description, ensure_ascii=False)}\n---\n{instructions}"
+    metadata = f"name: {json.dumps(name, ensure_ascii=False)}\ndescription: {json.dumps(description, ensure_ascii=False)}"
+    if host == "antigravity":
+        metadata += (
+            "\nmainAgent: false\nsubagent: true\ncommandExecutionPolicy: sandbox\n"
+            "tools:\n"
+            "  - read_file\n"
+            "  - edit_file\n"
+            "  - write_file\n"
+            "  - run_command\n"
+            "  - search_web\n"
+            "  - send_message"
+        )
+    document = f"---\n{metadata}\n---\n{instructions}"
     return name, document
 
 
 def generate_roles(source_dir: Path, output_dir: Path, host: str = "claude-code") -> list[Path]:
-    if host not in {"claude-code", "trae"}:
+    if host not in {"claude-code", "trae", "antigravity"}:
         raise RoleGenerationError(f"unsupported role host: {host}")
-    roles = [render_role(source) for source in sorted(source_dir.glob("*.toml"), key=lambda path: path.name)]
+    roles = [render_role(source, host) for source in sorted(source_dir.glob("*.toml"), key=lambda path: path.name)]
     if not roles:
         raise RoleGenerationError(f"no TOML role sources found in {source_dir}")
     names = [name for name, _ in roles]
@@ -60,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-dir", type=Path, default=Path(__file__).resolve().parents[1] / "subagents")
     parser.add_argument("--out-dir", type=Path, default=Path(__file__).resolve().parents[1] / "adapters" / "claude-code" / "agents")
-    parser.add_argument("--host", choices=("claude-code", "trae"), default="claude-code")
+    parser.add_argument("--host", choices=("claude-code", "trae", "antigravity"), default="claude-code")
     args = parser.parse_args(argv)
     try:
         outputs = generate_roles(args.source_dir, args.out_dir, args.host)

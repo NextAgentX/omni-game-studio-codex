@@ -231,9 +231,19 @@ def _build_target(repo_root: Path, target_id: str, output_root: Path) -> list[Pa
             if source.is_dir():
                 if destination.parts:
                     target.mkdir(parents=True, exist_ok=True)
-                    shutil.copytree(source, target, dirs_exist_ok=True)
+                    shutil.copytree(
+                        source,
+                        target,
+                        dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"),
+                    )
                 else:
-                    shutil.copytree(source, package_root, dirs_exist_ok=True)
+                    shutil.copytree(
+                        source,
+                        package_root,
+                        dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"),
+                    )
             else:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(source, target)

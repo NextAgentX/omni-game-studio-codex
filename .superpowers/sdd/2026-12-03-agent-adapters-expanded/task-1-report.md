@@ -37,6 +37,24 @@ Each folder contains the builder descriptor and an installation and capability R
 | Repository validator | `python tools/validate_repo.py` exited 0 with 385 checks passed, zero warnings, and zero errors. |
 | Patch hygiene | `git diff --cached --check` passed. |
 
+## Independent review and repair
+
+An independent review found that Antigravity's 25 bundled agents were marked as subagents but had no explicit permitted tools, and that package builds could copy local Python cache artifacts from a used checkout. The Antigravity custom-subagent docs specify an empty default tool list, while the plugin guide documents a plugin default of all tools; the adapter now uses an explicit documented allowlist to avoid relying on either default. The profiles set `mainAgent: false`, `subagent: true`, and `commandExecutionPolicy: sandbox`, with `read_file`, `edit_file`, `write_file`, `run_command`, `search_web`, and `send_message`.
+
+The shared role generator now renders this Antigravity-specific metadata, and both generator and package-contract tests assert it. The shared package builder omits `__pycache__`, `.pyc`, and `.pyo` during recursive copies; its regression test checks cache directories and standalone bytecode files.
+
+Post-repair independent review approved with no findings. Verification on the repair snapshot:
+
+| Check | Result |
+| --- | --- |
+| Agent role generation tests | `python -m unittest tools.tests.test_agent_adapter_generation.AgentAdapterGenerationTests -v` — 3 passed |
+| Package builder tests | `python -m unittest tools.tests.test_agent_package_builder.PackageBuilderTests -v` — 17 passed |
+| Expanded adapter contract tests | `python -m unittest tools.tests.test_agent_adapter_manifests.MarketplaceAdapterTests -v` — 8 passed |
+| All currently packageable targets | Fresh all-target build — 14 packages; no `__pycache__`, `.pyc`, or `.pyo` in output |
+| Repository validation | `python tools/validate_repo.py` — 385 checks, zero warnings/errors |
+
+Runtime install and behavior remain unverified for these eight targets; the adapter registry remains `packaged` pending runtime evidence.
+
 ## Concerns
 
 Host installation, clean-session discovery and delegation, and marketplace publication remain unverified. Kimi's hooks beta label follows the first-party beta reference cited alongside the current plugin hook documentation. The package omits hook declarations.

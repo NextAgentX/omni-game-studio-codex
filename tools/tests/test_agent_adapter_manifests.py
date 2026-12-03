@@ -180,6 +180,10 @@ class MarketplaceAdapterTests(unittest.TestCase):
                               frontmatter)
                 if target_id == "antigravity":
                     self.assertIn("subagent: true", frontmatter)
+                    self.assertIn("mainAgent: false", frontmatter)
+                    self.assertIn("commandExecutionPolicy: sandbox", frontmatter)
+                    self.assertIn("tools:\n  - read_file\n  - edit_file\n  - write_file\n"
+                                  "  - run_command\n  - search_web\n  - send_message", frontmatter)
                 self.assertEqual(body, role["developer_instructions"])
 
             self.assertTrue({"hooks", "mcpServers", "sessionStart"}.isdisjoint(manifest))

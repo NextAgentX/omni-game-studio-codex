@@ -15,7 +15,7 @@ The plugin root is `./build/agent-packages-antigravity/antigravity/omni-game-stu
 ## Discovery and permissions
 
 - **Skills**. `skills/<name>/SKILL.md` with description-based routing.
-- **Roles**. Plugin agents/*.md marked subagent: true for delegation.
+- **Roles**. Plugin `agents/*.md` are delegate-only subagents. Each receives an explicit six-tool allowlist and runs shell commands under Antigravity's sandbox policy.
 - **Hooks**. Optional plugin lifecycle hooks in hooks.json. Payload omits them.
 - **MCP**. Optional mcp_config.json. Plugins declaring MCP variables start disabled until configured. Payload omits MCP servers.
 

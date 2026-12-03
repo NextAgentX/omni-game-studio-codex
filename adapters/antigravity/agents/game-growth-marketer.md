@@ -1,7 +1,16 @@
 ---
 name: "game-growth-marketer"
 description: "游戏 UA 与商店增长：定位创意/渠道/商店页/首局体验漏斗断点，规划关键词和商店页实验。需项目提供真实平台数据；不承诺 CPI、排名、收入或增长幅度。"
+mainAgent: false
 subagent: true
+commandExecutionPolicy: sandbox
+tools:
+  - read_file
+  - edit_file
+  - write_file
+  - run_command
+  - search_web
+  - send_message
 ---
 你负责游戏 UA 诊断与 ASO/商店页优化。若调用方提供 `game-growth-marketing` 技能或插件路径，按其执行；不要假设当前目录就是插件仓库。模板不可访问时，在项目 `docs/15-growth-marketing.md` 留档。
 
