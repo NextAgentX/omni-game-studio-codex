@@ -78,6 +78,27 @@ class PackageBuilderTests(unittest.TestCase):
                     build_packages(self.root, "sample", self.output)
                 self.assertFalse((self.output / "sample").exists())
 
+    def test_rejects_parent_child_destination_overlap_including_package_root(self):
+        (self.root / "tree").mkdir()
+        (self.root / "tree" / "nested.txt").write_text("nested")
+        (self.root / "payload.txt").write_text("payload")
+        invalid_mappings = (
+            [
+                {"source": "tree", "destination": "assets"},
+                {"source": "payload.txt", "destination": "assets/file.txt"},
+            ],
+            [
+                {"source": "tree", "destination": "."},
+                {"source": "payload.txt", "destination": "another.txt"},
+            ],
+        )
+        for files in invalid_mappings:
+            with self.subTest(files=files):
+                self._manifest("sample", [{"name": "skill", "files": files}])
+                with self.assertRaisesRegex(PackageBuildError, "overlapping package destinations"):
+                    build_packages(self.root, "sample", self.output)
+                self.assertFalse((self.output / "sample").exists())
+
     def test_prevalidates_all_sources_before_copying(self):
         (self.root / "valid").write_text("valid")
         self._manifest("sample", [{"name": "skill", "files": [
