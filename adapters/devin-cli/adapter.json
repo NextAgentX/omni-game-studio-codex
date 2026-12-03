@@ -1,0 +1,38 @@
+{
+  "target_id": "devin-cli",
+  "packages": [
+    {
+      "name": "omni-game-studio",
+      "files": [
+        {
+          "source": "adapters/devin-cli/.devin-plugin/plugin.json",
+          "destination": ".devin-plugin/plugin.json"
+        },
+        {
+          "source": "adapters/devin-cli/README.md",
+          "destination": "README.md"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/skills",
+          "destination": "skills"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/scripts",
+          "destination": "scripts"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/templates",
+          "destination": "templates"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/references",
+          "destination": "references"
+        },
+        {
+          "source": "adapters/claude-code/agents",
+          "destination": "agents"
+        }
+      ]
+    }
+  ]
+}

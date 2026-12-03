@@ -1,0 +1,46 @@
+{
+  "target_id": "factory-droid",
+  "packages": [
+    {
+      "name": "omni-game-studio-marketplace",
+      "files": [
+        {
+          "source": "adapters/factory-droid/.factory-plugin/marketplace.json",
+          "destination": ".factory-plugin/marketplace.json"
+        },
+        {
+          "source": "adapters/factory-droid/.factory-plugin/plugin.json",
+          "destination": "omni-game-studio/.factory-plugin/plugin.json"
+        },
+        {
+          "source": "adapters/factory-droid/README.md",
+          "destination": "omni-game-studio/README.md"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/skills",
+          "destination": "omni-game-studio/skills"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/scripts",
+          "destination": "omni-game-studio/scripts"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/templates",
+          "destination": "omni-game-studio/templates"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/references",
+          "destination": "omni-game-studio/references"
+        },
+        {
+          "source": "adapters/claude-code/agents",
+          "destination": "omni-game-studio/droids"
+        },
+        {
+          "source": "adapters/factory-droid/README.md",
+          "destination": "README.md"
+        }
+      ]
+    }
+  ]
+}

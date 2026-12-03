@@ -1,0 +1,38 @@
+{
+  "target_id": "gemini-cli",
+  "packages": [
+    {
+      "name": "omni-game-studio",
+      "files": [
+        {
+          "source": "adapters/gemini-cli/gemini-extension.json",
+          "destination": "gemini-extension.json"
+        },
+        {
+          "source": "adapters/gemini-cli/README.md",
+          "destination": "README.md"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/skills",
+          "destination": "skills"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/scripts",
+          "destination": "scripts"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/templates",
+          "destination": "templates"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/references",
+          "destination": "references"
+        },
+        {
+          "source": "adapters/claude-code/agents",
+          "destination": "agents"
+        }
+      ]
+    }
+  ]
+}

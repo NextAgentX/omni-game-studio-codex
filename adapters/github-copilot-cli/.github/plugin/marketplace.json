@@ -1,0 +1,13 @@
+{
+  "name": "omni-game-studio-marketplace",
+  "owner": {
+    "name": "AgentX"
+  },
+  "plugins": [
+    {
+      "name": "omni-game-studio",
+      "source": "./omni-game-studio",
+      "description": "Game development skills and specialist agents for production, engineering, art, QA, and release."
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "target_id": "grok-build-cli",
+  "packages": [
+    {
+      "name": "omni-game-studio-marketplace",
+      "files": [
+        {
+          "source": "adapters/grok-build-cli/.grok-plugin/marketplace.json",
+          "destination": ".grok-plugin/marketplace.json"
+        },
+        {
+          "source": "adapters/grok-build-cli/plugin.json",
+          "destination": "omni-game-studio/plugin.json"
+        },
+        {
+          "source": "adapters/grok-build-cli/README.md",
+          "destination": "omni-game-studio/README.md"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/skills",
+          "destination": "omni-game-studio/skills"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/scripts",
+          "destination": "omni-game-studio/scripts"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/templates",
+          "destination": "omni-game-studio/templates"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/references",
+          "destination": "omni-game-studio/references"
+        },
+        {
+          "source": "adapters/claude-code/agents",
+          "destination": "omni-game-studio/agents"
+        },
+        {
+          "source": "adapters/grok-build-cli/README.md",
+          "destination": "README.md"
+        }
+      ]
+    }
+  ]
+}

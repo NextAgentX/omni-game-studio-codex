@@ -1,0 +1,38 @@
+{
+  "target_id": "cursor",
+  "packages": [
+    {
+      "name": "omni-game-studio",
+      "files": [
+        {
+          "source": "adapters/cursor/.cursor-plugin/plugin.json",
+          "destination": ".cursor-plugin/plugin.json"
+        },
+        {
+          "source": "adapters/cursor/README.md",
+          "destination": "README.md"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/skills",
+          "destination": "skills"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/scripts",
+          "destination": "scripts"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/templates",
+          "destination": "templates"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/references",
+          "destination": "references"
+        },
+        {
+          "source": "adapters/claude-code/agents",
+          "destination": "agents"
+        }
+      ]
+    }
+  ]
+}

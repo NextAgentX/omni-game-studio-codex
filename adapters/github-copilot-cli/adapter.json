@@ -1,0 +1,46 @@
+{
+  "target_id": "github-copilot-cli",
+  "packages": [
+    {
+      "name": "omni-game-studio-marketplace",
+      "files": [
+        {
+          "source": "adapters/github-copilot-cli/.github/plugin/marketplace.json",
+          "destination": ".github/plugin/marketplace.json"
+        },
+        {
+          "source": "adapters/github-copilot-cli/plugin.json",
+          "destination": "omni-game-studio/plugin.json"
+        },
+        {
+          "source": "adapters/github-copilot-cli/README.md",
+          "destination": "omni-game-studio/README.md"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/skills",
+          "destination": "omni-game-studio/skills"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/scripts",
+          "destination": "omni-game-studio/scripts"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/templates",
+          "destination": "omni-game-studio/templates"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/references",
+          "destination": "omni-game-studio/references"
+        },
+        {
+          "source": "adapters/github-copilot-cli/agents",
+          "destination": "omni-game-studio/com.github.copilot/agents"
+        },
+        {
+          "source": "adapters/github-copilot-cli/README.md",
+          "destination": "README.md"
+        }
+      ]
+    }
+  ]
+}

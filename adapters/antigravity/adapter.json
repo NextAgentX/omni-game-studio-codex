@@ -1,0 +1,38 @@
+{
+  "target_id": "antigravity",
+  "packages": [
+    {
+      "name": "omni-game-studio",
+      "files": [
+        {
+          "source": "adapters/antigravity/plugin.json",
+          "destination": "plugin.json"
+        },
+        {
+          "source": "adapters/antigravity/README.md",
+          "destination": "README.md"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/skills",
+          "destination": "skills"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/scripts",
+          "destination": "scripts"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/templates",
+          "destination": "templates"
+        },
+        {
+          "source": "marketplace/plugins/omni-game-studio/references",
+          "destination": "references"
+        },
+        {
+          "source": "adapters/antigravity/agents",
+          "destination": "agents"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "omni-game-studio",
+  "version": "3.7.1",
+  "description": "Game development skills and specialist agents for production, engineering, art, QA, and release.",
+  "displayName": "Omni Game Studio",
+  "skills": "./skills",
+  "agents": "./agents",
+  "author": {
+    "name": "AgentX"
+  },
+  "license": "MIT"
+}

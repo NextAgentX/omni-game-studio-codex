@@ -1,0 +1,6 @@
+{
+  "name": "omni-game-studio",
+  "version": "3.7.1",
+  "description": "Game development skills and specialist agents for production, engineering, art, QA, and release.",
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+}
