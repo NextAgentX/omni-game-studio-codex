@@ -58,60 +58,129 @@ codex plugin add omni-game-studio@omni-game-studio-plugins
 codex plugin list
 ```
 
-## 其他 Agent 工具
+## Agent 宿主适配包
 
-除 Codex App/CLI 外，仓库还提供 Claude Code、DeepSeek Harness (DSH)、WorkBuddy 和 TRAE 的本地适配包。`packaged` 表示包文件可构建，不代表已在对应宿主的干净会话中验证；目前这四个宿主均没有运行时行为验证记录。各适配器的详细说明见 [adapters/](adapters/README.md)。
+仓库为 19 个安装目标提供包；Codex App 与 Codex CLI 是独立目标。完整矩阵、逐宿主官方能力边界和状态见[适配器目录](adapters/README.md)与[兼容性研究](docs/research/agent-platform-compatibility.md)。以下 13 个扩展宿主的完整操作步骤集中在本节。宿主安装与运行时行为没有 transcript 证据时均标为未验证；`packaged` 只表示可构建。
 
-| 宿主 | 包内容 | 状态与限制 |
-|---|---|---|
-| Claude Code | 33 个技能、25 个生成的 Agent | `packaged`；本地插件目录可加载，市场发布源尚未定义 |
-| DSH | 33 个共享技能，安装到 `.agents/skills/` 直接子目录 | `packaged`；子代理需要宿主另行配置 Provider；不提供通用角色文件 |
-| WorkBuddy | 双语元数据的 Skill ZIP-ready 目录 | `packaged`；每个技能单独打包；Expert/Expert Team 暂缓 |
-| TRAE IDE | 33 个技能、25 个 Markdown Agent | `packaged`；启用 Subagents Directory beta 后发现角色 |
+共同构建约定：从仓库根目录运行命令，`build/` 下每次使用新的输出路径。更新依照各宿主指示替换/重装；卸载只移除明确列出的包资源，不触碰用户文件。检查项确认宿主已发现目标资源即可；这不构成行为验证。
 
-### Claude Code
+### Antigravity
 
-在仓库根目录构建本地插件。每次构建使用新的输出目录：
+构建：`python tools/build_agent_packages.py --target antigravity --out build/agent-packages-antigravity`。CLI 安装：`agy plugin install ./build/agent-packages-antigravity/antigravity/omni-game-studio`。包根 `build/agent-packages-antigravity/antigravity/omni-game-studio/` 含 `plugin.json`、`skills/<name>/SKILL.md`、`agents/*.md`、脚本、模板和 references。App/独立 IDE 将此插件目录复制至项目 `.agents/plugins/` 或全局 `~/.gemini/config/plugins/`。
 
-```powershell
-python tools/generate_agent_adapter_roles.py --host claude-code --out-dir adapters/claude-code/agents
-python tools/build_agent_packages.py --target claude-code --out build/agent-packages-claude-01
-claude --plugin-dir build/agent-packages-claude-01/claude-code/omni-game-studio
+检查 `agy plugin list`、`agy agents` 或 UI 的 Customizations。技能由描述路由；角色是带六工具 allowlist 的 delegate-only subagents，运行受宿主沙箱约束。包不含 hooks 或 MCP；manifest 中的可选配置不随 payload 提供。CLI 更新先 `agy plugin uninstall omni-game-studio` 再安装新包；卸载使用同一 uninstall 命令。UI 安装通过删除目标插件目录卸载。信任与沙箱授权由用户在宿主管理。
+
+### Cursor
+
+Cursor 2.5 起有 marketplace 插件。构建：`python tools/build_agent_packages.py --target cursor --out build/agent-packages-cursor`；本地包根为 `build/agent-packages-cursor/cursor/omni-game-studio/`。将该目录复制到 `~/.cursor/plugins/local/omni-game-studio` 并重载 Cursor。确认插件设置中出现 Omni Game Studio、技能和可用 agents。技能位于 `skills/<name>/SKILL.md`；`agents/*.md` 支持原生委派。可选 hooks 与 MCP 配置不在包内，MCP 仍受 Cursor 权限和团队设置控制。
+
+更新时替换该安装目录并重载；卸载时删除该目录。`/add-plugin` 只用于已发布的 marketplace 条目，本地包未发布市场。插件信任/启用由宿主控制。
+
+### Devin CLI
+
+构建：`python tools/build_agent_packages.py --target devin-cli --out build/agent-packages-devin-cli`。先按需登录 `devin auth login`，再运行 `devin plugins install --local ./build/agent-packages-devin-cli/devin-cli/omni-game-studio`。该命令链接当前机器的目录；保持包目录存在。技能通过 `/omni-game-studio:<skill>` 调用；角色仅在本地 Devin CLI/Desktop 加载；可选 hooks 是 best-effort/fail-open，MCP 可另行配置（CLI OAuth 使用 `devin mcp login`），本包不带 hooks/MCP。
+
+检查新会话能列出插件及技能。更新本地链接包时重建/替换 payload 后开新会话；仓库源包可用 `devin plugins update omni-game-studio`。卸载用 `devin plugins uninstall omni-game-studio`。Enterprise policy 可禁用 CLI 插件；按宿主登录/策略提示处理授权。
+
+### Factory Droid
+
+构建：`python tools/build_agent_packages.py --target factory-droid --out build/agent-packages-factory-droid`。保持输出目录名 `omni-game-studio-marketplace`，注册：`droid plugin marketplace add ./build/agent-packages-factory-droid/factory-droid/omni-game-studio-marketplace`；安装：`droid plugin install omni-game-studio@omni-game-studio-marketplace --scope user`。包根为 `.../omni-game-studio-marketplace/omni-game-studio/`，包含 `.factory-plugin/plugin.json`、canonical skills、资源及 native droids。
+
+用 `/plugins` 检查安装/激活，技能通过模型调用，`droids/` 可由 Task 工具委派。可选 hooks/MCP 未打包，组织策略可限制激活。更新：`droid plugin marketplace update omni-game-studio-marketplace` 后 `droid plugin update omni-game-studio@omni-game-studio-marketplace --scope user`。卸载：`droid plugin uninstall omni-game-studio@omni-game-studio-marketplace --scope user`；若 CLI 版本的卸载语法不同，以 `droid plugin --help` 为准。安装与组织策略授权由用户确认。
+
+### Gemini CLI
+
+在允许管理扩展的工作区构建并安装：
+
+```text
+python tools/build_agent_packages.py --target gemini-cli --out build/agent-packages-gemini-cli
+gemini extensions install ./build/agent-packages-gemini-cli/gemini-cli/omni-game-studio
 ```
 
-更新时重新生成角色并使用新的 `--out` 路径，再以新路径启动 Claude Code。卸载本地目录包时关闭以该 `--plugin-dir` 启动的会话即可。市场安装需要一个已发布并添加到 Claude Code 的 Marketplace；本仓库尚未发布该市场，因此不要把本地加载当作 Marketplace 安装。
+审阅扩展同意提示并重启 CLI。包根包含 `gemini-extension.json`、`skills/<name>/SKILL.md` 与 `agents/*.md`。以 `/skills list` 检查发现，技能激活可能要求同意；agents 是 preview，且需支持 subagents 的版本/设置。可选 hooks、MCP 配置不随包提供；工作区信任限制扩展管理，MCP 受宿主安全设置控制。
 
-### DeepSeek Harness (DSH)
+更新可 `gemini extensions uninstall omni-game-studio` 后从新构建重装；仓库安装也可 `gemini extensions update omni-game-studio`。卸载用 `gemini extensions uninstall omni-game-studio`。本地开发也支持 link，但本指南使用 install 路径。用户审阅并批准宿主 consent prompt。
 
-构建后把 `.agents/skills/` 中的每个技能目录直接复制到目标项目 `.agents/skills/`：
+### GitHub Copilot CLI
 
-```powershell
-python tools/build_agent_packages.py --target dsh --out build/agent-packages-dsh-01
+需支持 Agent Plugins 1.0 的 Copilot CLI。构建：`python tools/build_agent_packages.py --target github-copilot-cli --out build/agent-packages-github-copilot-cli`。注册本地市场并安装：
+
+```text
+copilot plugin marketplace add ./build/agent-packages-github-copilot-cli/github-copilot-cli/omni-game-studio-marketplace
+copilot plugin install omni-game-studio@omni-game-studio-marketplace
 ```
 
-复制源为 `build/agent-packages-dsh-01/dsh/omni-game-studio/.agents/skills/`。目标布局应为 `.agents/skills/<skill-name>/SKILL.md`，不要额外套一层适配器目录。更新时构建到新的空输出目录，覆盖同名技能并手动移除已从发行包删除的旧技能；卸载时只移除这 33 个适配器提供的技能目录。技能发现需要 DSH 的 filesystem provider 与 skill consumer。`ctx.subagents` Provider 和 `dsh-tool-subagent` 是独立宿主配置，本包不安装或启用它们。
+包根为市场下 `omni-game-studio/`，含 `plugin.json`、canonical skills 与 Copilot CLI 原生 agent profiles。检查插件/市场列表并用 `/agent` 查看 agents。可选 hooks、MCP 不随包提供；组织或 MDM 策略可要求/阻止插件。更新本地目录源后 `/restart` 或新会话；缓存源用 `copilot plugin update omni-game-studio`。卸载 `copilot plugin uninstall omni-game-studio`，移除本地市场时使用 CLI 对应的 marketplace remove 操作。按提示审阅并满足组织策略。
 
-### WorkBuddy
+### Grok Build CLI
 
-先从 canonical skill 正文生成 WorkBuddy 元数据，再构建：
+此布局面向 Terminal UI。构建并注册：
 
-```powershell
-python tools/generate_workbuddy_packages.py
-python tools/build_agent_packages.py --target workbuddy --out build/agent-packages-workbuddy-01
+```text
+python tools/build_agent_packages.py --target grok-build-cli --out build/agent-packages-grok-build-cli
+grok plugin marketplace add ./build/agent-packages-grok-build-cli/grok-build-cli/omni-game-studio-marketplace
 ```
 
-输出在 `build/agent-packages-workbuddy-01/workbuddy/omni-game-studio-skills/skills/<skill-name>/`。每个 `<skill-name>/` 是单独的 ZIP-ready Skill；一次只打包/导入一个技能目录，使 ZIP 根目录直接包含 `SKILL.md`。更新时重新生成并构建到新目录，再导入更新后的技能；卸载在 WorkBuddy 客户端/已安装 Skill 的管理界面完成。Open Platform 上传、审核与 Marketplace 发布是单独步骤。此适配器只包含 Skills；Expert 和 Expert Team 暂缓，不需要 Connector 或 MCP。
+检查包后显式信任安装：`grok plugin install omni-game-studio --trust`。包根是市场目录下 `omni-game-studio/`，含 `plugin.json`、skills、scripts、templates、references 与 native agents。插件须安装、启用且 trusted 才能使用技能/角色；可选 hooks/MCP 要求启用且信任，本包不包含这些配置。
 
-### TRAE IDE
+在 `/plugins` 或 `grok plugin list` 检查；若禁用，审阅后 `grok plugin enable omni-game-studio`。更新：`grok plugin marketplace update omni-game-studio-marketplace` 后 `grok plugin update omni-game-studio`。卸载：`grok plugin uninstall omni-game-studio`；按需另行移除本地市场注册。信任始终由用户决定。
 
-构建项目级技能与 Agent 文件：
+### Kimi Code
 
-```powershell
-python tools/generate_agent_adapter_roles.py --host trae --out-dir adapters/trae/agents
-python tools/build_agent_packages.py --target trae --out build/agent-packages-trae-01
+Kimi Code CLI 0.31.0 起支持插件 agents。构建：`python tools/build_agent_packages.py --target kimi-code --out build/agent-packages-kimi-code`。安装：`/plugins install ./build/agent-packages-kimi-code/kimi-code/omni-game-studio`。检查 `/plugins`，必要时启用，再 `/reload` 或开新会话。包根含 `kimi.plugin.json`、skills 与 agent profiles；技能需插件启用后以 `/skill:omni-game-studio:<skill>` 调用，显式请求委派。实验性 swarm 不在包内。Hooks 为 beta，MCP 可选但都未打包；组织策略可限制安装/启用。
+
+本地安装会复制到 Kimi 管理目录，更新时从新构建重新安装并 reload；卸载在 `/plugins` 中移除插件。遵循宿主审阅与启用提示。低于 0.31.0 时不可依赖插件 agents。
+
+### OpenCode
+
+构建：`python tools/build_agent_packages.py --target opencode --out build/agent-packages-opencode`。将 `build/agent-packages-opencode/opencode/omni-game-studio/` 的内容复制至项目，合并对应版本配置片段到 `opencode.jsonc`：V1 只用 `opencode-v1.jsonc`，V2 只用 `opencode-v2.jsonc`。skills 目标路径 `.opencode/skills/<name>/SKILL.md`。配置片段的 plugins 为空；这不是插件安装，也不注册可执行工具。角色与 MCP 仍由用户原生配置；无 hooks/MCP payload。
+
+检查技能路径与配置语法，然后重启/重载 OpenCode 查看技能。更新时用新构建覆盖本包文件并重新合并相应版本配置；卸载只删除本包拥有的 `.opencode/skills/` 目录并从 `opencode.jsonc` 移除本包配置。V1 与 V2 插件 API 不兼容，CLI 名称/默认路径可能重叠；选择前核对运行版本。安装为手动文件合并，用户自行审阅与信任。
+
+### Pi
+
+构建并安装：
+
+```text
+python tools/build_agent_packages.py --target pi --out build/agent-packages-pi
+pi install ./build/agent-packages-pi/pi/omni-game-studio-pi
 ```
 
-把包内 `.trae/skills/` 和 `.trae/agents/` 内容分别复制到项目同名目录。启用 TRAE IDE 的 **Subagents Directory** beta 设置后，宿主才会发现这些 Agent。更新时用新输出目录替换这 33 个技能目录和 25 个生成的 Markdown Agent；卸载时只删除这些文件，不要删除用户自有内容。全局 Agent 路径因 TRAE 客户端版本/地区版而异，先按 [TRAE 适配说明](adapters/trae/README.md)核对。
+包提供 canonical skills 与轻量 startup extension；项目级安装要求项目 trust，个人安装使用 Pi package manager。审阅扩展代码后依宿主提示信任项目。检查包/技能在 Pi 中可见。生命周期事件 `session_before_compact`、`session_compact`、`session_compact_failed` 由扩展注册，不改变 compaction。Subagent/task-list 工具是可选 companion packages，本包不含；未安装时 inline 完成并说明不能委派。MCP 配置由用户管理。
+
+更新从已配置 source 重新安装/刷新并重新加载。卸载：`pi remove`，指定安装时配置的 source/package。具体 CLI 参数随 Pi 版本而异，用 `pi --help` 核对。
+
+### Qwen Code
+
+构建并走原生 Qwen extension 路径：
+
+```text
+python tools/build_agent_packages.py --target qwen-code --out build/agent-packages-qwen-code
+qwen extensions install ./build/agent-packages-qwen-code/qwen-code/omni-game-studio
+```
+
+包使用 `qwen-extension.json`，提供原生 skills 与 Markdown agent profiles；审阅文件和安装器 consent 后再启用。更新 `qwen extensions update omni-game-studio`；卸载 `qwen extensions uninstall omni-game-studio`。检查扩展与技能列表、agents 能力是否被当前版本加载。Native hook config、workflows、MCP server 不在包内，hooks/MCP 保持用户单独配置。此包不是 Agent Plugins v1：该 portable route 不会激活 agents、hooks、commands、client namespaces 或 legacy SSE MCP。
+
+### Hermes Agent
+
+构建并先安装为 disabled：
+
+```text
+python tools/build_agent_packages.py --target hermes-agent --out build/agent-packages-hermes-agent
+hermes plugins install ./build/agent-packages-hermes-agent/hermes-agent/omni-game-studio --no-enable
+```
+
+检查原生插件代码与注册信息后，用户明确选择启用：`hermes plugins enable omni-game-studio`。包注册 namespaced、read-only skills；注册 `post_compaction` passive observer。事件在已提交 compaction 后触发且忽略返回值，不能单靠它注入重建上下文。无 agents payload；MCP 由用户配置。使用宿主 skill discovery 检查注册。
+
+更新时重新构建并按 Hermes 的本地插件更新机制重新安装；卸载 `hermes plugins remove omni-game-studio`。Python 插件使用公开注册调用，但要按安装的 Hermes 版本审阅兼容性后再启用；当前未声明版本保证。
+
+### Muse Code
+
+构建：`python tools/build_agent_packages.py --target muse --out build/agent-packages-muse`。先审阅插件和 hook，再用 `/plugins install ./build/agent-packages-muse/muse/omni-game-studio`（或 `muse plugins install`）。检查安装内容；若待批准，用户显式执行 `muse plugins approve omni-game-studio`。
+
+包有 Claude-compatible skills 与 SessionStart hook。将 `.muse/hooks.json` 和 `hooks/session_start.py` 复制到项目同路径；信任 workspace 并在宿主提示时批准 hook。构建不会启用或批准 hook；hook 在信任后由新会话发现。Hook 运行 `python`，需确保宿主可解析；无 MCP payload。技能、hook 支持会因平台/build rollout 变化；部分 workflow/agent 功能也依赖 rollout。Windows 上使用 PowerShell，session messaging 不可用。
+
+更新重新构建并重新安装插件，按新包替换 hook 文件、重新审核并启动新会话。卸载用 `/plugins` 移除插件，并只删除项目中本包提供的 `.muse/hooks.json` 与 `hooks/session_start.py`。宿主批准和 workspace trust 均由用户控制。
 
 ## Codex 桌面评审 hooks
 

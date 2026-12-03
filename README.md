@@ -100,7 +100,7 @@ Follow [INSTALL.md](INSTALL.md) to install `omni-game-studio` directly from the 
 
 #### Other agent tools
 
-Codex remains the reference package. Buildable adapters are also available for Claude Code, DSH, WorkBuddy, and TRAE; install and update steps are in [INSTALL.md](INSTALL.md), with per-host package details in [adapters/](adapters/README.md). These adapters are marked **packaged**; clean-session runtime behavior has not been verified. WorkBuddy currently ships Skills only; Expert Teams are deferred.
+The registry covers 19 install targets, including the 13 expanded harnesses, Claude Code, Codex App, Codex CLI, DSH, WorkBuddy, and TRAE. All are currently **packaged**; host installation and runtime behavior remain unverified without transcripts. Codex App and Codex CLI remain separate targets. See [INSTALL.md](INSTALL.md) for install/update/removal, [the adapter matrix](adapters/README.md) for support status, and [compatibility research](docs/research/agent-platform-compatibility.md) for official capability boundaries. WorkBuddy ships Skills only; Expert Team is deferred.
 
 #### Use it in a game project
 

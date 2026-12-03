@@ -80,7 +80,7 @@ python scripts/copyright_audit.py --root copyright-out --name "星轨塔防游�
 
 #### 其他 Agent 工具
 
-Codex 仍是参考包。仓库还提供 Claude Code、DSH、WorkBuddy 和 TRAE 的可构建适配包；安装和升级步骤见 [INSTALL.md](INSTALL.md)，各宿主包详情见 [adapters/](adapters/README.md)。当前状态均为 **packaged**，尚无干净会话的运行时行为验证。WorkBuddy 目前只提供 Skills，Expert Team 暂缓。
+注册表覆盖 19 个安装目标，包括 13 个扩展 harness、Claude Code、Codex App、Codex CLI、DSH、WorkBuddy 和 TRAE。当前全部为 **packaged**；没有 transcript 证据的宿主，其安装和运行时行为仍未验证。Codex App 与 Codex CLI 是独立目标。安装、升级和卸载步骤见 [INSTALL.md](INSTALL.md)，支持状态见[适配器矩阵](adapters/README.md)，官方能力边界见[兼容性研究](docs/research/agent-platform-compatibility.md)。WorkBuddy 仅提供 Skills；Expert Team 暂缓。
 
 #### 在游戏项目中使用
 
