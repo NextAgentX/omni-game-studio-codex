@@ -32,17 +32,22 @@ def render_role(source: Path) -> tuple[str, str]:
 
 
 def generate_roles(source_dir: Path, output_dir: Path) -> list[Path]:
-    sources = sorted(source_dir.glob("*.toml"), key=lambda path: path.name)
-    if not sources:
+    roles = [render_role(source) for source in sorted(source_dir.glob("*.toml"), key=lambda path: path.name)]
+    if not roles:
         raise RoleGenerationError(f"no TOML role sources found in {source_dir}")
+    names = [name for name, _ in roles]
+    if len(names) != len(set(names)):
+        raise RoleGenerationError("duplicate role name in TOML sources")
+
     output_dir.mkdir(parents=True, exist_ok=True)
+    # The destination is the dedicated generated-role directory. Only remove
+    # direct Markdown files; leave unrelated files and nested directories alone.
+    for existing in output_dir.iterdir():
+        if existing.is_file() and existing.suffix.casefold() == ".md":
+            existing.unlink()
+
     outputs: list[Path] = []
-    seen: set[str] = set()
-    for source in sources:
-        name, document = render_role(source)
-        if name in seen:
-            raise RoleGenerationError(f"duplicate role name: {name}")
-        seen.add(name)
+    for name, document in roles:
         destination = output_dir / f"{name}.md"
         destination.write_text(document, encoding="utf-8", newline="")
         outputs.append(destination)

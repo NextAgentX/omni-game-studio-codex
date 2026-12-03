@@ -28,6 +28,33 @@ class AgentAdapterGenerationTests(unittest.TestCase):
             self.assertEqual(json.loads(re.search(r"(?m)^description: (.+)$", frontmatter).group(1)), role["description"])
             self.assertEqual(body, role["developer_instructions"])
 
+    def test_generation_removes_stale_markdown_and_preserves_other_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source_dir = root / "sources"
+            output_dir = root / "agents"
+            source_dir.mkdir()
+            output_dir.mkdir()
+            (source_dir / "current.toml").write_text(
+                'name = "current-role"\ndescription = "Current role"\n'
+                'developer_instructions = """Current instructions\ncontinued"""\n',
+                encoding="utf-8",
+            )
+            stale = output_dir / "renamed-role.md"
+            stale.write_text("obsolete", encoding="utf-8")
+            other = output_dir / "notes.txt"
+            other.write_text("keep", encoding="utf-8")
+            nested = output_dir / "archive"
+            nested.mkdir()
+            (nested / "older-role.md").write_text("keep nested content", encoding="utf-8")
+
+            generated = generate_roles(source_dir, output_dir)
+
+            self.assertEqual([path.name for path in generated], ["current-role.md"])
+            self.assertFalse(stale.exists())
+            self.assertEqual(other.read_text(encoding="utf-8"), "keep")
+            self.assertEqual((nested / "older-role.md").read_text(encoding="utf-8"), "keep nested content")
+
 
 if __name__ == "__main__":
     unittest.main()

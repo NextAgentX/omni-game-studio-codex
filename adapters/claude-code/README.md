@@ -4,15 +4,15 @@ This adapter packages the canonical Omni Game Studio skills and specialist roles
 
 ## Build and try locally
 
-From the repository root, regenerate role definitions and build the package:
+From the repository root, regenerate role definitions and build the package into a fresh output directory:
 
 ```powershell
 python tools/generate_agent_adapter_roles.py
-python tools/build_agent_packages.py --target claude-code --out build/agent-packages
-claude --plugin-dir build/agent-packages/claude-code/omni-game-studio
+python tools/build_agent_packages.py --target claude-code --out build/agent-packages-claude-dev-01
+claude --plugin-dir build/agent-packages-claude-dev-01/claude-code/omni-game-studio
 ```
 
-Use `claude --plugin-dir <path>` to load the local directory for development. This does not register a marketplace source or install a marketplace release.
+The package builder rejects a non-empty package output directory. Use a new, unused `--out` directory name for each build (for example, increment `-01` to `-02`); do not point it at an existing package output. The `claude --plugin-dir` path must match that build's output directory. This loads the local package for development and does not register a marketplace source or install a marketplace release.
 
 ## Marketplace distribution
 
