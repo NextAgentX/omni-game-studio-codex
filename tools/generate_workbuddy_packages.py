@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 from pathlib import Path
+from pathlib import PurePosixPath
 
 
 class WorkBuddyGenerationError(ValueError):
@@ -15,6 +16,13 @@ class WorkBuddyGenerationError(ValueError):
 
 
 _LEGACY_OUTPUT_MARKER = ".workbuddy-generated.json"
+_RESOURCE_LINK = re.compile(
+    r"(?<![\w])(?P<path>(?:skills[\\/][A-Za-z0-9_-]+[\\/])?"
+    r"(?:references|scripts|templates)[\\/][^\s`\"'<>，。；,;）)\]]*)"
+)
+_MARKDOWN_LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+_RESOURCE_ROOTS = {"references", "scripts", "templates"}
+_TRAILING_PATH_PUNCTUATION = ".,;:!?。；，、"
 
 
 def _frontmatter_and_body(path: Path) -> tuple[str, str, str]:
@@ -30,6 +38,106 @@ def _frontmatter_and_body(path: Path) -> tuple[str, str, str]:
 
 def _yaml_string(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)
+
+
+def _resource_links(body: str) -> list[str]:
+    links: set[str] = set()
+    def validate(raw: str) -> str:
+        raw = raw.strip().rstrip(_TRAILING_PATH_PUNCTUATION)
+        if "\\" in raw:
+            raise WorkBuddyGenerationError(f"resource path must use relative POSIX separators: {raw!r}")
+        if raw.startswith("/") or PurePosixPath(raw).is_absolute():
+            raise WorkBuddyGenerationError(f"absolute resource path is not allowed: {raw!r}")
+        parts = raw.split("/")
+        if parts[-1].startswith("*"):
+            if len(parts) < 3 or not re.fullmatch(r"\*(?:\.[A-Za-z0-9*]+)?", parts[-1]):
+                raise WorkBuddyGenerationError(f"unsupported resource glob: {raw!r}")
+            parts.pop()  # Package the referenced directory for canonical copy globs.
+        if parts[-1] == "":  # A trailing slash denotes a referenced directory.
+            parts.pop()
+        if any(part in ("", ".", "..") for part in parts):
+            raise WorkBuddyGenerationError(f"unsafe resource path: {raw!r}")
+        if parts[0] == "skills":
+            if len(parts) < 3 or parts[2] not in _RESOURCE_ROOTS:
+                raise WorkBuddyGenerationError(f"unsupported skill resource path: {raw!r}")
+        elif parts[0] not in _RESOURCE_ROOTS:
+            raise WorkBuddyGenerationError(f"unsupported resource path: {raw!r}")
+        return "/".join(parts)
+
+    masked = list(body)
+    for match in _MARKDOWN_LINK.finditer(body):
+        label, destination = match.group(1).strip(), match.group(2).strip()
+        path_parts = re.split(r"[\\/]", destination)
+        if re.match(r"^(?:references|scripts|templates)/", label) and destination == "../../" + label:
+            # Preserve canonical plugin links while resolving the displayed bundle-relative path.
+            links.add(validate(label))
+        elif re.match(r"^(?:skills[\\/][^\\/]+[\\/])?(?:references|scripts|templates)[\\/]", destination):
+            links.add(validate(destination))
+        elif re.search(r"(?:references|scripts|templates)[\\/].*\.\.", destination):
+            raise WorkBuddyGenerationError(f"unsafe resource path: {destination!r}")
+        elif re.search(r"(?:references|scripts|templates)[\\/]", destination) and (
+            "\\" in destination
+            or any(part in ("", ".", "..") for part in path_parts)
+            or re.match(r"^[A-Za-z]:", destination)
+        ):
+            raise WorkBuddyGenerationError(f"unsafe resource path: {destination!r}")
+        elif destination.startswith("/") and re.search(r"(?:references|scripts|templates)/", destination):
+            raise WorkBuddyGenerationError(f"absolute resource path is not allowed: {destination!r}")
+        for index in range(match.start(), match.end()):
+            masked[index] = " "
+
+    remaining = "".join(masked)
+    for match in _RESOURCE_LINK.finditer(remaining):
+        raw = match.group("path").rstrip(_TRAILING_PATH_PUNCTUATION)
+        before = remaining[max(0, match.start("path") - 24):match.start("path")]
+        preceding = remaining[match.start("path") - 1] if match.start("path") else ""
+        explicit_root = before.endswith(("<plugin>/", "<plugin-root>/", "$PL/"))
+        if (preceding == "/" and not explicit_root) or preceding == "\\":
+            raise WorkBuddyGenerationError(f"resource path must be relative and begin at its resource root: {raw!r}")
+        if preceding == ".":
+            raise WorkBuddyGenerationError(f"resource path must not traverse from its resource root: {raw!r}")
+        links.add(validate(raw))
+    return sorted(links, key=lambda path: (len(PurePosixPath(path).parts), path))
+
+
+def _resolve_resource(source: Path, source_dir: Path, linked: str) -> tuple[Path, Path]:
+    """Find a resource beside the skill first, then under the canonical plugin root."""
+    candidates = ((source.parent, source.parent / linked), (source_dir.parent, source_dir.parent / linked))
+    for allowed_root, candidate in candidates:
+        canonical_root = allowed_root.resolve(strict=True)
+        if not candidate.exists():
+            continue
+        try:
+            resolved = candidate.resolve(strict=True)
+            resolved.relative_to(canonical_root)
+        except (OSError, RuntimeError, ValueError) as exc:
+            raise WorkBuddyGenerationError(f"resource escapes its canonical root: {candidate}") from exc
+        if not (resolved.is_file() or resolved.is_dir()):
+            raise WorkBuddyGenerationError(f"resource is not a regular file or directory: {candidate}")
+        return resolved, canonical_root
+    raise WorkBuddyGenerationError(f"referenced resource {linked!r} not found for skill {source.parent.name!r}")
+
+
+def _copy_resource(source: Path, allowed_root: Path, destination: Path, bundle_root: Path) -> None:
+    """Copy a file/tree after proving source and destination remain in their roots."""
+    resolved_root = allowed_root.resolve(strict=True)
+    resolved_source = source.resolve(strict=True)
+    resolved_source.relative_to(resolved_root)
+    bundle = bundle_root.resolve(strict=True)
+    resolved_destination = destination.resolve(strict=False)
+    resolved_destination.relative_to(bundle)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if source.is_dir():
+        for item in source.rglob("*"):
+            if item.is_symlink():
+                raise WorkBuddyGenerationError(f"resource tree contains a symlink: {item}")
+            try:
+                item.resolve(strict=True).relative_to(resolved_root)
+            except (OSError, RuntimeError, ValueError) as exc:
+                raise WorkBuddyGenerationError(f"resource tree escapes its canonical root: {item}") from exc
+        shutil.copytree(source, destination, dirs_exist_ok=False)
+    else:
+        shutil.copyfile(source, destination)
 
 
 def generate_skills(source_dir: Path, metadata_path: Path, output_dir: Path) -> list[Path]:
@@ -119,15 +227,16 @@ def generate_skills(source_dir: Path, metadata_path: Path, output_dir: Path) -> 
         target_dir.mkdir(parents=True, exist_ok=True)
         target = target_dir / "SKILL.md"
         target.write_text(content, encoding="utf-8", newline="\n")
-        # Include only resources linked from this skill, retaining their relative path.
-        for resource_dir in ("references", "scripts", "templates"):
-            for linked in re.findall(r"(?:references|scripts|templates)/[\w./-]+", body):
-                if linked.startswith(resource_dir + "/"):
-                    source_resource = source_dir.parent / linked
-                    if source_resource.is_file():
-                        destination = target_dir / linked
-                        destination.parent.mkdir(parents=True, exist_ok=True)
-                        shutil.copyfile(source_resource, destination)
+        # Resolve each referenced resource locally before checking shared plugin resources.
+        copied_directories: list[str] = []
+        for linked in _resource_links(body):
+            if any(linked.startswith(directory + "/") for directory in copied_directories):
+                continue
+            source_resource, allowed_root = _resolve_resource(source, source_dir, linked)
+            destination = target_dir.joinpath(*linked.split("/"))
+            _copy_resource(source_resource, allowed_root, destination, target_dir)
+            if source_resource.is_dir():
+                copied_directories.append(linked)
         results.append(target)
     return results
 

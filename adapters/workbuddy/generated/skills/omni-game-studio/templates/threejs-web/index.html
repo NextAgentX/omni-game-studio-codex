@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080d17" />
+    <meta name="description" content="A small Three.js collection game built from procedural geometry." />
+    <title>Orbit Salvage — Three.js Starter</title>
+  </head>
+  <body>
+    <main id="game" class="game-shell" aria-label="Orbit Salvage game">
+      <canvas id="game-canvas" aria-label="Three-dimensional game field"></canvas>
+
+      <section class="topbar" aria-label="Game status">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <div>
+            <p class="eyebrow">OMNI WEB STARTER</p>
+            <h1>ORBIT SALVAGE</h1>
+          </div>
+        </div>
+        <div class="status-card" aria-live="polite">
+          <span class="status-label">拾取能量晶体</span>
+          <strong id="score">00 / 06</strong>
+        </div>
+      </section>
+
+      <p class="controls-hint">W A S D / 方向键移动 <span>·</span> 收集所有能量晶体</p>
+
+      <div class="touch-pad" role="group" aria-label="触屏移动控制">
+        <button class="pad-button pad-up" type="button" data-direction="up" aria-label="向前">▲</button>
+        <button class="pad-button pad-left" type="button" data-direction="left" aria-label="向左">◀</button>
+        <button class="pad-button pad-down" type="button" data-direction="down" aria-label="向后">▼</button>
+        <button class="pad-button pad-right" type="button" data-direction="right" aria-label="向右">▶</button>
+      </div>
+
+      <button id="restart" class="restart-button" type="button">重新开始</button>
+
+      <section id="complete" class="complete-card" aria-live="assertive" hidden>
+        <span class="complete-icon" aria-hidden="true">✦</span>
+        <p class="eyebrow">SECTOR CLEARED</p>
+        <h2>收集完成</h2>
+        <p>能量晶体已全部回收。</p>
+        <button id="play-again" type="button">再玩一次</button>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

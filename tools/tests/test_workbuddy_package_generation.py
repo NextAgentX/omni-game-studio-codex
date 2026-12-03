@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.generate_workbuddy_packages import WorkBuddyGenerationError, generate_skills
+from tools.generate_workbuddy_packages import WorkBuddyGenerationError, _resource_links, generate_skills
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -119,6 +119,43 @@ class WorkBuddyPackageGenerationTests(unittest.TestCase):
             self.assertTrue(all(path.is_dir() for path in fresh.iterdir()))
             self.assertFalse(any(path.name.startswith(".") for path in committed.iterdir()))
             self.assertFalse(any(path.name.startswith(".") for path in fresh.iterdir()))
+
+            canonical = ROOT / "marketplace/plugins/omni-game-studio/skills"
+            for source in canonical.glob("*/SKILL.md"):
+                for linked in _resource_links(source.read_text(encoding="utf-8").split("---", 2)[-1]):
+                    self.assertTrue((fresh / source.parent.name).joinpath(*linked.split("/")).exists(), (source.parent.name, linked))
+            self.assertTrue((fresh / "game-production-pipeline/references/production-cycle.md").is_file())
+            self.assertTrue((fresh / "game-production-pipeline/references/host-tool-map.md").is_file())
+            self.assertTrue((fresh / "multiplatform-release/references/engine-matrix.md").is_file())
+            self.assertTrue((fresh / "omni-game-studio/skills/multiplatform-release/references/engine-matrix.md").is_file())
+
+    def test_resource_traversal_and_malformed_paths_are_rejected(self):
+        invalid = (
+            "references/../outside.txt",
+            "../references/outside.txt",
+            "/references/outside.txt",
+            r"references\..\outside.txt",
+            "references//outside.txt",
+            "[resource](../../references/../../outside.txt)",
+            r"[resource](C:\\tmp\\references\\outside.txt)",
+        )
+        for link in invalid:
+            with self.subTest(link=link), self.assertRaises(WorkBuddyGenerationError):
+                _resource_links(f"Use {link}")
+
+    def test_missing_referenced_resource_is_an_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "plugin/skills/missing-skill"
+            source.mkdir(parents=True)
+            (source / "SKILL.md").write_text(
+                "---\nname: missing-skill\ndescription: Missing resource test\n---\nSee references/missing.md\n",
+                encoding="utf-8",
+            )
+            metadata = root / "metadata.json"
+            metadata.write_text(json.dumps({"missing-skill": {"display_name":"缺失","display_name_en":"Missing","description_zh":"缺失资源","description_en":"Missing resource test","version":"1.0.0","author":"AgentX"}}), encoding="utf-8")
+            with self.assertRaisesRegex(WorkBuddyGenerationError, "not found"):
+                generate_skills(root / "plugin/skills", metadata, root / "generated/skills")
 
     def test_manifest_and_registry_defer_experts_and_have_no_mcp_dependency(self):
         manifest = json.loads((ROOT / "adapters/workbuddy/adapter.json").read_text(encoding="utf-8"))
