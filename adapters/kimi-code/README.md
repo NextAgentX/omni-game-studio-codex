@@ -2,15 +2,7 @@
 
 ## Build and install
 
-Build from the repository root into a fresh output directory.
-
-```text
-python tools/build_agent_packages.py --target kimi-code --out build/agent-packages-kimi-code
-```
-
-Kimi Code CLI introduced plugin-provided agents in 0.31.0. In a build with that support, run `/plugins install ./build/agent-packages-kimi-code/kimi-code/omni-game-studio`. Inspect it in `/plugins`, enable it if needed, then run `/reload` or start a new session. Local installs are copied to Kimi’s managed directory. To update the local copy, reinstall from the fresh build and reload. Organization-managed policy can limit which plugins can be installed or enabled.
-
-The plugin root is `./build/agent-packages-kimi-code/kimi-code/omni-game-studio`. It contains `kimi.plugin.json`, the shared `skills/`, `scripts/`, `templates/`, and `references/` directories, and native role profiles.
+For the authoritative build, install, update, and removal steps, use the repository-level [installation guide](../../INSTALL.md).
 
 ## Discovery and permissions
 

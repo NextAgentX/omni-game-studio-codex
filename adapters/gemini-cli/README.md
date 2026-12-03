@@ -2,15 +2,7 @@
 
 ## Build and install
 
-Build from the repository root into a fresh output directory.
-
-```text
-python tools/build_agent_packages.py --target gemini-cli --out build/agent-packages-gemini-cli
-```
-
-Run `gemini extensions install ./build/agent-packages-gemini-cli/gemini-cli/omni-game-studio` from a permitted workspace, review the consent prompt, then restart Gemini CLI. To refresh a local copy, uninstall using `gemini extensions uninstall omni-game-studio` and install the fresh build. Repository-backed installs can use `gemini extensions update omni-game-studio`. The extension reference documents `gemini extensions link` for local development.
-
-The plugin root is `./build/agent-packages-gemini-cli/gemini-cli/omni-game-studio`. It contains `gemini-extension.json`, the shared `skills/`, `scripts/`, `templates/`, and `references/` directories, and native role profiles.
+For the authoritative build, install, update, and removal steps, use the repository-level [installation guide](../../INSTALL.md).
 
 ## Discovery and permissions
 

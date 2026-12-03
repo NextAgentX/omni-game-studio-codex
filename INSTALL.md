@@ -66,7 +66,7 @@ codex plugin list
 
 ### Antigravity
 
-构建：`python tools/build_agent_packages.py --target antigravity --out build/agent-packages-antigravity`。CLI 安装：`agy plugin install ./build/agent-packages-antigravity/antigravity/omni-game-studio`。包根 `build/agent-packages-antigravity/antigravity/omni-game-studio/` 含 `plugin.json`、`skills/<name>/SKILL.md`、`agents/*.md`、脚本、模板和 references。App/独立 IDE 将此插件目录复制至项目 `.agents/plugins/` 或全局 `~/.gemini/config/plugins/`。
+构建：`python tools/build_agent_packages.py --target antigravity --out build/agent-packages-antigravity`。CLI 安装：`agy plugin install ./build/agent-packages-antigravity/antigravity/omni-game-studio`。包根 `build/agent-packages-antigravity/antigravity/omni-game-studio/` 含 `plugin.json`、技能文件 `skills/<name>/SKILL.md`、`agents/*.md`、脚本、模板和 references。App/独立 IDE 将此插件目录复制至项目 `.agents/plugins/` 或全局 `~/.gemini/config/plugins/`。本仓库未建立 Antigravity 最低版本边界；安装前请核对[官方插件文档](https://antigravity.google/docs/build-plugins)及当前 `agy --help`。
 
 检查 `agy plugin list`、`agy agents` 或 UI 的 Customizations。技能由描述路由；角色是带六工具 allowlist 的 delegate-only subagents，运行受宿主沙箱约束。包不含 hooks 或 MCP；manifest 中的可选配置不随 payload 提供。CLI 更新先 `agy plugin uninstall omni-game-studio` 再安装新包；卸载使用同一 uninstall 命令。UI 安装通过删除目标插件目录卸载。信任与沙箱授权由用户在宿主管理。
 
@@ -80,11 +80,11 @@ Cursor 2.5 起有 marketplace 插件。构建：`python tools/build_agent_packag
 
 构建：`python tools/build_agent_packages.py --target devin-cli --out build/agent-packages-devin-cli`。先按需登录 `devin auth login`，再运行 `devin plugins install --local ./build/agent-packages-devin-cli/devin-cli/omni-game-studio`。该命令链接当前机器的目录；保持包目录存在。技能通过 `/omni-game-studio:<skill>` 调用；角色仅在本地 Devin CLI/Desktop 加载；可选 hooks 是 best-effort/fail-open，MCP 可另行配置（CLI OAuth 使用 `devin mcp login`），本包不带 hooks/MCP。
 
-检查新会话能列出插件及技能。更新本地链接包时重建/替换 payload 后开新会话；仓库源包可用 `devin plugins update omni-game-studio`。卸载用 `devin plugins uninstall omni-game-studio`。Enterprise policy 可禁用 CLI 插件；按宿主登录/策略提示处理授权。
+技能文件位于已安装插件根目录 `skills/<name>/SKILL.md`。检查新会话能列出插件及技能。更新本地链接包时重建/替换 payload 后开新会话；仓库源包可用 `devin plugins update omni-game-studio`。卸载用 `devin plugins uninstall omni-game-studio`。Enterprise policy 可禁用 CLI 插件；按宿主登录/策略提示处理授权。本仓库未建立 Devin CLI 最低版本边界；安装前请核对[官方插件文档](https://docs.devin.ai/cli/extensibility/plugins/overview.md)及当前 `devin plugins --help`。
 
 ### Factory Droid
 
-构建：`python tools/build_agent_packages.py --target factory-droid --out build/agent-packages-factory-droid`。保持输出目录名 `omni-game-studio-marketplace`，注册：`droid plugin marketplace add ./build/agent-packages-factory-droid/factory-droid/omni-game-studio-marketplace`；安装：`droid plugin install omni-game-studio@omni-game-studio-marketplace --scope user`。包根为 `.../omni-game-studio-marketplace/omni-game-studio/`，包含 `.factory-plugin/plugin.json`、canonical skills、资源及 native droids。
+构建：`python tools/build_agent_packages.py --target factory-droid --out build/agent-packages-factory-droid`。保持输出目录名 `omni-game-studio-marketplace`，注册：`droid plugin marketplace add ./build/agent-packages-factory-droid/factory-droid/omni-game-studio-marketplace`；安装：`droid plugin install omni-game-studio@omni-game-studio-marketplace --scope user`。安装后技能文件位于插件根目录 `skills/<name>/SKILL.md`。包根 `.../omni-game-studio-marketplace/omni-game-studio/` 包含 `.factory-plugin/plugin.json`、canonical skills、资源及 native droids。
 
 用 `/plugins` 检查安装/激活，技能通过模型调用，`droids/` 可由 Task 工具委派。可选 hooks/MCP 未打包，组织策略可限制激活。更新：`droid plugin marketplace update omni-game-studio-marketplace` 后 `droid plugin update omni-game-studio@omni-game-studio-marketplace --scope user`。卸载：`droid plugin uninstall omni-game-studio@omni-game-studio-marketplace --scope user`；若 CLI 版本的卸载语法不同，以 `droid plugin --help` 为准。安装与组织策略授权由用户确认。
 
@@ -114,14 +114,14 @@ copilot plugin install omni-game-studio@omni-game-studio-marketplace
 
 ### Grok Build CLI
 
-此布局面向 Terminal UI。构建并注册：
+此布局面向 Terminal UI。本仓库未建立 Grok Build CLI 最低版本边界；安装前请核对[官方插件文档](https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/09-plugins.md)及当前 `grok plugin --help`。构建并注册：
 
 ```text
 python tools/build_agent_packages.py --target grok-build-cli --out build/agent-packages-grok-build-cli
 grok plugin marketplace add ./build/agent-packages-grok-build-cli/grok-build-cli/omni-game-studio-marketplace
 ```
 
-检查包后显式信任安装：`grok plugin install omni-game-studio --trust`。包根是市场目录下 `omni-game-studio/`，含 `plugin.json`、skills、scripts、templates、references 与 native agents。插件须安装、启用且 trusted 才能使用技能/角色；可选 hooks/MCP 要求启用且信任，本包不包含这些配置。
+检查包后显式信任安装：`grok plugin install omni-game-studio --trust`。安装后技能文件位于市场目录下 `omni-game-studio/skills/<name>/SKILL.md`。插件根 `omni-game-studio/` 含 `plugin.json`、skills、scripts、templates、references 与 native agents。插件须安装、启用且 trusted 才能使用技能/角色；可选 hooks/MCP 要求启用且信任，本包不包含这些配置。
 
 在 `/plugins` 或 `grok plugin list` 检查；若禁用，审阅后 `grok plugin enable omni-game-studio`。更新：`grok plugin marketplace update omni-game-studio-marketplace` 后 `grok plugin update omni-game-studio`。卸载：`grok plugin uninstall omni-game-studio`；按需另行移除本地市场注册。信任始终由用户决定。
 

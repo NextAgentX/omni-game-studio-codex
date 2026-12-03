@@ -2,15 +2,7 @@
 
 ## Build and install
 
-Build from the repository root into a fresh output directory.
-
-```text
-python tools/build_agent_packages.py --target devin-cli --out build/agent-packages-devin-cli
-```
-
-Sign in with `devin auth login`, then run `devin plugins install --local ./build/agent-packages-devin-cli/devin-cli/omni-game-studio`. This links the package on the current machine. Keep the linked folder in place and refresh its payload before opening a new session. A repository-backed install uses `devin plugins install <source>` and `devin plugins update omni-game-studio`. Enterprise policy can disable CLI plugins.
-
-The plugin root is `./build/agent-packages-devin-cli/devin-cli/omni-game-studio`. It contains `.devin-plugin/plugin.json`, the shared `skills/`, `scripts/`, `templates/`, and `references/` directories, and native role profiles.
+For the authoritative build, install, update, and removal steps, use the repository-level [installation guide](../../INSTALL.md).
 
 ## Discovery and permissions
 

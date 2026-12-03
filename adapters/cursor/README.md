@@ -2,15 +2,7 @@
 
 ## Build and install
 
-Build from the repository root into a fresh output directory.
-
-```text
-python tools/build_agent_packages.py --target cursor --out build/agent-packages-cursor
-```
-
-Cursor introduced marketplace plugins in 2.5. Copy the built directory to `~/.cursor/plugins/local/omni-game-studio` and reload Cursor. For a local update, replace that installed directory with the fresh build and reload. `/add-plugin` is the route for published marketplace entries.
-
-The plugin root is `./build/agent-packages-cursor/cursor/omni-game-studio`. It contains `.cursor-plugin/plugin.json`, the shared `skills/`, `scripts/`, `templates/`, and `references/` directories, and native role profiles.
+For the authoritative build, install, update, and removal steps, use the repository-level [installation guide](../../INSTALL.md).
 
 ## Discovery and permissions
 

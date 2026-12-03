@@ -2,15 +2,7 @@
 
 ## Build and install
 
-Build from the repository root into a fresh output directory.
-
-```text
-python tools/build_agent_packages.py --target github-copilot-cli --out build/agent-packages-github-copilot-cli
-```
-
-Use a Copilot CLI build that supports Agent Plugins 1.0. Run `copilot plugin marketplace add ./build/agent-packages-github-copilot-cli/github-copilot-cli/omni-game-studio-marketplace`, then `copilot plugin install omni-game-studio@omni-game-studio-marketplace`. Organization or MDM settings can require or block plugins. The source entry in this directory-backed catalog loads live from the referenced plugin folder. After replacing the local build, use `/restart` or start a new session. For cached sources, use `copilot plugin update omni-game-studio`.
-
-The plugin root is `./build/agent-packages-github-copilot-cli/github-copilot-cli/omni-game-studio-marketplace/omni-game-studio`. It contains `plugin.json`, the shared `skills/`, `scripts/`, `templates/`, and `references/` directories, and native role profiles.
+For the authoritative build, install, update, and removal steps, use the repository-level [installation guide](../../INSTALL.md).
 
 ## Discovery and permissions
 

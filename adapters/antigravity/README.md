@@ -2,15 +2,7 @@
 
 ## Build and install
 
-Build from the repository root into a fresh output directory.
-
-```text
-python tools/build_agent_packages.py --target antigravity --out build/agent-packages-antigravity
-```
-
-From the repository root, run `agy plugin install ./build/agent-packages-antigravity/antigravity/omni-game-studio`. Use `agy plugin list` or the interactive `/plugin` manager to inspect the installation. To refresh a CLI-installed copy, rebuild, run `agy plugin uninstall omni-game-studio`, and install the fresh build. For the App or standalone IDE, copy the plugin folder into the workspace `.agents/plugins/` or the global `~/.gemini/config/plugins/`, then inspect the loaded components in Customizations.
-
-The plugin root is `./build/agent-packages-antigravity/antigravity/omni-game-studio`. It contains `plugin.json`, the shared `skills/`, `scripts/`, `templates/`, and `references/` directories, and native role profiles.
+For the authoritative build, install, update, and removal steps, use the repository-level [installation guide](../../INSTALL.md).
 
 ## Discovery and permissions
 
