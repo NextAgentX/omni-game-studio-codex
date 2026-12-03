@@ -95,6 +95,83 @@ class PackageBuilderTests(unittest.TestCase):
                     build_packages(self.root, "sample", self.output)
                 self.assertFalse((self.output / "sample").exists())
 
+    def test_rejects_windows_ambiguous_destination_components(self):
+        (self.root / "a").write_text("a")
+        for destination in ("nested/C:/escape", "nested/name.", "nested/CON.txt", "nested/name "):
+            with self.subTest(destination=destination):
+                self._manifest("sample", [{"name": "skill", "files": [
+                    {"source": "a", "destination": destination},
+                ]}])
+                with self.assertRaises(PackageBuildError):
+                    build_packages(self.root, "sample", self.output)
+                self.assertFalse((self.output / "sample").exists())
+
+    def test_prevalidates_recursive_directory_links(self):
+        outside_file = Path(self.temp.name) / "outside.txt"
+        outside_file.write_text("outside")
+        outside_dir = Path(self.temp.name) / "outside-dir"
+        outside_dir.mkdir()
+        (outside_dir / "secret.txt").write_text("secret")
+        source_dir = self.root / "tree"
+        source_dir.mkdir()
+        (source_dir / "safe.txt").write_text("safe")
+        links = (
+            (source_dir / "escape-file", outside_file, False),
+            (source_dir / "dangling", Path(self.temp.name) / "missing.txt", False),
+            (source_dir / "escape-dir", outside_dir, True),
+        )
+        try:
+            for link, target, is_dir in links:
+                link.symlink_to(target, target_is_directory=is_dir)
+                self._manifest("sample", [{"name": "skill", "files": [
+                    {"source": "payload", "destination": "first.txt"},
+                    {"source": "tree", "destination": "tree"},
+                ]}])
+                with self.subTest(link=link.name), self.assertRaises(PackageBuildError):
+                    build_packages(self.root, "sample", self.output)
+                self.assertFalse((self.output / "sample").exists())
+                link.unlink()
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"symlink creation unavailable: {exc}")
+
+    def test_rejects_output_nested_in_mapped_source(self):
+        source_dir = self.root / "source-tree"
+        source_dir.mkdir()
+        (source_dir / "file.txt").write_text("payload")
+        nested_output = source_dir / "generated"
+        self._manifest("sample", [{"name": "skill", "files": [
+            {"source": "source-tree", "destination": "."},
+        ]}])
+        with self.assertRaisesRegex(PackageBuildError, "inside mapped source"):
+            build_packages(self.root, "sample", nested_output)
+        self.assertFalse(nested_output.exists())
+
+    def test_rejects_target_and_package_output_links_outside_output_root(self):
+        outside_target = Path(self.temp.name) / "external-target"
+        outside_package = Path(self.temp.name) / "external-package"
+        outside_target.mkdir()
+        outside_package.mkdir()
+
+        target_link_root = Path(self.temp.name) / "target-link-output"
+        target_link_root.mkdir()
+        try:
+            (target_link_root / "sample").symlink_to(outside_target, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"symlink creation unavailable: {exc}")
+        with self.assertRaises(PackageBuildError):
+            build_packages(self.root, "sample", target_link_root)
+        self.assertEqual(list(outside_target.iterdir()), [])
+
+        package_link_root = Path(self.temp.name) / "package-link-output"
+        (package_link_root / "sample").mkdir(parents=True)
+        try:
+            (package_link_root / "sample" / "skill").symlink_to(outside_package, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"symlink creation unavailable: {exc}")
+        with self.assertRaises(PackageBuildError):
+            build_packages(self.root, "sample", package_link_root)
+        self.assertEqual(list(outside_package.iterdir()), [])
+
     def test_rejects_output_if_nonempty(self):
         (self.root / "a").write_text("a")
         self._manifest("sample", [{"name": "skill", "files": [{"source": "a", "destination": "a"}]}])
