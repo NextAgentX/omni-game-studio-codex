@@ -1,7 +1,7 @@
 # Multi-agent adapter design
 
-**Status:** Draft for review  
-**Date:** 2026-12-03  
+**Status:** Draft for review
+**Date:** 2026-12-03
 **Scope:** Claude Code, DeepSeek Harness (DSH; assumption), Codex App/CLI, WorkBuddy, TRAE, and the additional harnesses listed in the current Superpowers README.
 
 ## Intent

@@ -167,4 +167,3 @@ Run: `python marketplace/plugins/omni-game-studio/scripts/skill_lint.py --strict
 Expected: PASS for all skills.
 
 ---
-
