@@ -133,6 +133,14 @@ class AdapterRegistryTests(unittest.TestCase):
                 )
                 self.assertTrue(any("overlapping destinations" in error for error in errors), errors)
 
+    def test_same_destination_in_independent_packages_is_allowed(self):
+        manifest = self._manifest()
+        manifest["packages"].append({"name": "second", "files": [
+            {"source": "source.txt", "destination": "bundle"}
+        ]})
+        errors = self._check_fixture(self._packaged_target(), manifest)
+        self.assertEqual(errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()

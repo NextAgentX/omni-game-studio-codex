@@ -15,6 +15,18 @@
 - `python tools/validate_repo.py` — PASS; 241 checks passed, 0 warnings, 0 errors. All 19 registry entries passed; both packaged manifests and mapped sources resolved, and 17 planned manifest paths were accepted as reservations.
 - `git diff --check` — PASS; no whitespace errors.
 
+## Round 2 review fix
+
+- Scoped destination overlap tracking to each package payload, matching the builder's independent package roots.
+- Added a regression fixture proving that two packages may both map `bundle`; existing tests continue to reject equal and parent/child destinations within one package.
+
+### Commands and exact outcomes
+
+- `python -m unittest tools.tests.test_adapter_registry -v` — PASS; 11 tests.
+- `python -m unittest discover -s tools/tests -v` — PASS; 26 tests.
+- `python tools/validate_repo.py` — PASS; 241 checks passed, 0 warnings, 0 errors.
+- `git diff --check` — PASS; no whitespace errors.
+
 ## Changed files
 
 - `tools/validate_repo.py`

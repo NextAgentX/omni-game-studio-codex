@@ -290,7 +290,6 @@ def check_adapters(root: Path, rep: Reporter) -> None:
         if not isinstance(packages, list) or not packages:
             rep.fail(f"{manifest.relative_to(root)}: packages must be a non-empty list")
             continue
-        destinations: list[tuple[tuple[str, ...], str]] = []
         for p_index, package in enumerate(packages):
             p_label = f"{manifest.relative_to(root)}: packages[{p_index}]"
             if not isinstance(package, dict) or not isinstance(package.get("name"), str) or not package["name"].strip():
@@ -300,6 +299,7 @@ def check_adapters(root: Path, rep: Reporter) -> None:
             if not isinstance(files, list) or not files:
                 rep.fail(f"{p_label}: files must be a non-empty list")
                 continue
+            destinations: list[tuple[tuple[str, ...], str]] = []
             for f_index, mapping in enumerate(files):
                 f_label = f"{p_label}: files[{f_index}]"
                 if not isinstance(mapping, dict):
