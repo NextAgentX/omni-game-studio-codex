@@ -28,6 +28,17 @@ class NativePackageAdapterTests(unittest.TestCase):
         self.assertEqual(manifest["target_id"], target_id)
         return {item["destination"]: item["source"] for item in manifest["packages"][0]["files"]}
 
+    def install_section(self, target_id, heading):
+        readme = (self.adapter(target_id) / "README.md").read_text(encoding="utf-8").casefold()
+        self.assertIn("[installation guide](../../install.md)", readme)
+        guide = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
+        headings = list(re.finditer(r"(?m)^###\s+(.+?)\s*$", guide))
+        for index, match in enumerate(headings):
+            if match.group(1).casefold() == heading.casefold():
+                end = headings[index + 1].start() if index + 1 < len(headings) else len(guide)
+                return guide[match.start():end].casefold()
+        self.fail(f"INSTALL.md is missing the {heading!r} section")
+
     def test_opencode_has_version_separated_contracts(self):
         target = self.target("opencode")
         self.assertEqual(target["adapter_manifest"], "adapters/opencode/adapter.json")
@@ -38,10 +49,10 @@ class NativePackageAdapterTests(unittest.TestCase):
         self.assertIn("v2-tool-map.json", files)
         self.assertEqual(json.loads((ROOT / files["v1-tool-map.json"]).read_text())["plugin_config_key"], "plugin")
         self.assertEqual(json.loads((ROOT / files["v2-tool-map.json"]).read_text())["plugin_config_key"], "plugins")
-        readme = (self.adapter("opencode") / "README.md").read_text(encoding="utf-8").casefold()
-        self.assertIn("do not run", readme)
-        self.assertIn("v1", readme)
-        self.assertIn("v2", readme)
+        install = self.install_section("opencode", "OpenCode")
+        self.assertIn("v1 只用 `opencode-v1.jsonc`", install)
+        self.assertIn("v2 只用 `opencode-v2.jsonc`", install)
+        self.assertIn("v1 与 v2 插件 api 不兼容", install)
 
     def test_pi_package_contains_compaction_and_optional_companions(self):
         target = self.target("pi")
@@ -52,10 +63,10 @@ class NativePackageAdapterTests(unittest.TestCase):
         extension = (ROOT / files["extensions/startup.ts"]).read_text(encoding="utf-8")
         for event in ("session_before_compact", "session_compact", "session_compact_failed"):
             self.assertIn(event, extension)
-        readme = (self.adapter("pi") / "README.md").read_text(encoding="utf-8").casefold()
-        self.assertIn("optional", readme)
-        self.assertIn("subagent", readme)
-        self.assertIn("task-list", readme)
+        install = self.install_section("pi", "Pi")
+        self.assertIn("可选 companion packages", install)
+        self.assertIn("subagent", install)
+        self.assertIn("task-list", install)
 
     def test_qwen_uses_native_extension_and_states_portable_limits(self):
         target = self.target("qwen-code")
@@ -65,10 +76,10 @@ class NativePackageAdapterTests(unittest.TestCase):
         self.assertNotIn("hooks/hooks.json", files)
         manifest = json.loads((ROOT / files["qwen-extension.json"]).read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "omni-game-studio")
-        readme = (self.adapter("qwen-code") / "README.md").read_text(encoding="utf-8").casefold()
-        self.assertIn("agent plugins v1", readme)
-        self.assertIn("not activated", readme)
-        self.assertIn("extension", readme)
+        install = self.install_section("qwen-code", "Qwen Code")
+        self.assertIn("agent plugins v1", install)
+        self.assertIn("不会激活 agents", install)
+        self.assertIn("qwen-extension.json", install)
 
     def test_hermes_post_compaction_is_observer_only(self):
         target = self.target("hermes-agent")
@@ -82,8 +93,9 @@ class NativePackageAdapterTests(unittest.TestCase):
         self.assertIn("post_compaction", code)
         self.assertIn("return values are ignored", code)
         self.assertNotIn("return {\"context\"", code)
-        readme = (self.adapter("hermes-agent") / "README.md").read_text(encoding="utf-8").casefold()
-        self.assertIn("cannot inject", readme)
+        install = self.install_section("hermes-agent", "Hermes Agent")
+        self.assertIn("忽略返回值", install)
+        self.assertIn("不能单靠它注入重建上下文", install)
 
     def test_muse_requires_explicit_approval_and_documents_platform_limits(self):
         target = self.target("muse")
@@ -93,10 +105,10 @@ class NativePackageAdapterTests(unittest.TestCase):
         self.assertIn(".claude-plugin/plugin.json", files)
         self.assertIn(".muse/hooks.json", files)
         self.assertIn("SessionStart", (ROOT / files[".muse/hooks.json"]).read_text(encoding="utf-8"))
-        readme = (self.adapter("muse") / "README.md").read_text(encoding="utf-8").casefold()
-        self.assertIn("approve", readme)
-        self.assertIn("platform", readme)
-        self.assertIn("windows", readme)
+        install = self.install_section("muse", "Muse Code")
+        self.assertIn("plugins approve", install)
+        self.assertIn("平台/build rollout", install)
+        self.assertIn("windows", install)
 
     def test_all_five_native_packages_build_with_canonical_skills(self):
         package_names = {
