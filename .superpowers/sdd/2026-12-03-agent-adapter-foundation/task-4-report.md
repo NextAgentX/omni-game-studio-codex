@@ -146,3 +146,43 @@ Exit code: **0**. Exact stdout: empty.
 ## Concerns / limits
 
 Host behavior claims reflect the cited compatibility research checked 2026-12-03. Tool/role availability remains session-, version-, and permission-dependent. No adapter runtime was exercised as part of this documentation task. Four pre-existing untracked plan/spec files in `docs/` were left untouched and excluded from the task commit.
+
+
+## Fix round 1 (base `2988d7a669b62ed8a6e74f2a3a5fafaa1c9ef77d`)
+
+### Review findings addressed
+
+1. Copyright filing now preserves specialist authorship when roles are available. If a role is unavailable, the lead may continue with a first-pass draft only; each such draft and its delivery must carry the exact label **"inline fallback / not independently reviewed"**, identify the missing independent specialist review, and must not be represented as an expert conclusion or expert-reviewed result. Cross-line handoffs retain source labels. The workflow continues, and the legal judgment boundary remains in force.
+2. The Codex image tool/path entry now states that `image_gen` and `$CODEX_HOME/generated_images/` came from prior workflow guidance as session-/repository-specific candidates, not universal availability or a vendor-guaranteed default. Users must verify the current-session tool and inspect its actual returned output path.
+
+### Checks
+
+#### `rg -n -i "codex plugin list|image_gen|Codex 没有|Codex 会话" marketplace/plugins/omni-game-studio/skills`
+
+Exit code: **1** (no matches).
+
+Exact stdout:
+
+```text
+(empty)
+```
+
+Remaining matches: **none**.
+
+#### `python marketplace/plugins/omni-game-studio/scripts/skill_lint.py --strict`
+
+Exit code: **0**. Exact stdout is identical to the complete 33-skill output recorded in the Required checks section above; final line: `合计: PASS=33  共 33 个技能`.
+
+#### `git diff --check`
+
+Exit code: **0**. Exact stdout: empty.
+
+### Files changed in fix round 1
+
+- `marketplace/plugins/omni-game-studio/skills/copyright-filing/SKILL.md`
+- `marketplace/plugins/omni-game-studio/references/host-tool-map.md`
+- `.superpowers/sdd/2026-12-03-agent-adapter-foundation/task-4-report.md`
+
+### Remaining concerns
+
+The current Codex session's native image-tool availability and any generated-image output path were not exercised by this documentation fix; the map now requires runtime confirmation instead of asserting defaults. Four pre-existing untracked plan/spec files remain untouched and outside the commit.

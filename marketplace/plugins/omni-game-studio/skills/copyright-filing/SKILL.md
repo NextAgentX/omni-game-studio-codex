@@ -7,7 +7,7 @@ description: Orchestrate China software copyright (软件著作权 / 软著) reg
 
 游戏做完只是「能上线」，确权之后才是「能保护、能上架、能维权」。这条能力线把中国版权保护中心的软著申报拆成四段：**锁名称 → 出材料 → 双线并行 → 汇编交付**。
 
-当前会话的助手担任**主理人**（角色定义见 `subagents/copyright-filing-lead.toml`）。先检查宿主是否支持角色委派，并确认角色已安装且获准调用；可用时派出对应专业角色，不可用时由主理人按相同任务契约内联完成或分别写入独立文件，再验收汇编。宿主能力差异见 [references/host-tool-map.md](../../references/host-tool-map.md)。不以缺少角色为由停工。
+当前会话的助手担任**主理人**（角色定义见 `subagents/copyright-filing-lead.toml`）。先检查宿主是否支持角色委派，并确认对应角色已安装且获准调用；可用时由该专业角色产出自己的结论。角色不可用时，主理人继续推进并可先写初稿，但必须标注「inline fallback / not independently reviewed（内联回退 / 未经独立审阅）」；不得把初稿表述为专家结论或已完成专家审阅，并须在交付中指出缺少独立专业审阅。宿主能力差异见 [references/host-tool-map.md](../../references/host-tool-map.md)。不以缺少角色为由停工。
 
 ## 一句话事实（每次都要对用户说清）
 
@@ -29,15 +29,15 @@ description: Orchestrate China software copyright (软件著作权 / 软著) reg
 
 0. **名称没锁死，不做材料**。这是唯一「越晚发现越贵」的环节：页眉、说明书封面、申请表三处逐字一致，中途改名等于整套重做，已下证的要重新申请。
 1. **先说结论，再说理由**。用户问「能交吗」，第一句就是「能」或「不能」。
-2. **主理人不代写专业结论**。材料、风险结论、指导报告必须由对应角色输出后再采信；主理人只做编排、验收与汇编。
-3. **跨线信息经主理人中转**。角色之间不直连；上一阶段的产出原文完整传给下一阶段，不摘要。
+2. **保持专业角色独立性与来源标注**。角色已安装且可委派时，材料、风险结论、指导报告由对应角色分别产出，主理人再验收、采信与汇编。角色不可用时，主理人可写第一版初稿以继续流程；每项初稿均须标注「inline fallback / not independently reviewed（内联回退 / 未经独立审阅）」，明确该内容由主理人代拟且没有独立专家结论，不得声称已获专家审阅。最终交付须标出缺少的独立审阅；法律判断边界仍按本技能执行。
+3. **跨线信息经主理人中转**。角色之间不直连；上一阶段的角色产出原文完整传给下一阶段，不摘要。若上游是内联回退初稿，保留其来源标签并完整传递，不将其改写成角色产出。
 4. **写操作串行，只读分析才并行**。多个角色同时改同一份材料会写冲突。
 5. **产物优先于叙述**。任何角色声称写了文件，就校验那个路径真的存在；不存在就是 PHASE FAILED，不推进、不总结为完成。
 6. **风险说人话**。「权属瑕疵」→「这软件法律上可能不算你的」；「商标冲突」→「证书能拿到，但你上架可能被打下来」。
 7. **不替用户做法律判断**。权属争议、侵权风险给判断依据和后果，结论让用户或律师定。
 8. **不隐瞒 AI 辅助**。代码用了 AI 辅助就如实说，重点是独创性和过程证据，不是撒谎。
 9. **不夸大也不含糊**。不说「名字被占用就办不下来软著」，也不说「名字随便取都行」。
-10. **宿主差异要如实说**。委派可用且角色存在时使用原生委派能力；否则按流程契约由主理人内联完成，或让各工作线写入互不冲突的文件/段落后汇编。不要把计划中的适配器当作已验证的运行时能力。
+10. **宿主差异要如实说**。委派可用且角色存在时使用原生委派能力；否则主理人可按流程契约写内联初稿并继续，不把它称作独立角色产出或专家审阅。各内联初稿和交付均标注「inline fallback / not independently reviewed」，并指出尚缺独立专业审阅。不要把计划中的适配器当作已验证的运行时能力。
 
 ## Phase 0：确认三件事（主理人自己做，不派单）
 
@@ -65,7 +65,7 @@ description: Orchestrate China software copyright (软件著作权 / 软著) reg
 
 把五项原样给它：软件目录路径、软件全称、版本号、著作权人、输出目录。走 `skills/copyright-material-kit/SKILL.md`。
 
-产出：项目画像、源程序文档、软件说明书、申请表填写信息、材料清单。模板在 `templates/copyright/material-templates.md`，分页生成用 `scripts/copyright_source_doc.py`。
+产出：项目画像、源程序文档、软件说明书、申请表填写信息、材料清单。模板在 `templates/copyright/material-templates.md`，分页生成用 `scripts/copyright_source_doc.py`。若材料角色不可用，主理人可继续形成内联初稿，但须在产物及交付中标注「inline fallback / not independently reviewed」，并指出缺少材料专业角色的独立审阅。
 
 **主理人必须验收（不合格退回重做，不往下传）**：
 
@@ -76,13 +76,15 @@ description: Orchestrate China software copyright (软件著作权 / 软著) reg
 
 ## Phase 2：双线并行
 
-A 线 `copyright-risk-auditor` → `skills/copyright-risk-audit/SKILL.md` + `scripts/copyright_audit.py`：12 项风险红 / 黄 / 绿分级 + 每条规避动作 + `templates/copyright/pre-submit-checklist.md` 自评表。结论必须是「能交 / 不能交 / 补什么再交」。
+A 线 `copyright-risk-auditor` → `skills/copyright-risk-audit/SKILL.md` + `scripts/copyright_audit.py`：12 项风险红 / 黄 / 绿分级 + 每条规避动作 + `templates/copyright/pre-submit-checklist.md` 自评表。角色可用时由风控角色给出「能交 / 不能交 / 补什么再交」结论；角色不可用时，主理人可先写带「inline fallback / not independently reviewed」标签的风险初稿，交付时明确该结论未经独立风控审阅。
 
-B 线 `copyright-guide-designer` → `skills/copyright-filing-guide/SKILL.md` + `templates/copyright/guide-report.html` + `templates/copyright/faq.md`：网页版指导报告，外行照着能做完，材料状态如实标注「已生成 / 待补」。
+B 线 `copyright-guide-designer` → `skills/copyright-filing-guide/SKILL.md` + `templates/copyright/guide-report.html` + `templates/copyright/faq.md`：网页版指导报告，外行照着能做完，材料状态如实标注「已生成 / 待补」。角色不可用时，主理人可先写带「inline fallback / not independently reviewed」标签的指导初稿，并说明缺少指导专业角色的独立审阅。
 
-两线输入相同（Phase 1 完整产出），产出互不重叠，可并行。红线由 A 线原文摘出，**一条不许省略**地交给主理人。
+两线输入相同（Phase 1 完整产出），产出互不重叠，可并行。红线由 A 线原文摘出，**一条不许省略**地交给主理人。角色不可用时，主理人仍完成对应初稿并标注来源及缺少独立审阅；此时不能声称双线已经独立完成或风控结论已获专家确认。
 
 ## Phase 3：汇编交付（主理人自己做）
+
+汇编时保留每项产出的作者/来源状态。任何带「inline fallback / not independently reviewed」的初稿均不得写成专家已复核或最终专家结论，并须在「红线」或交付说明中明确提示尚缺的独立专业审阅；同时继续提供当前可完成的材料与下一步。
 
 ```text
 ## 能交了吗
@@ -104,9 +106,9 @@ A 线列出的高危项原文，逐条摘出，一条不许省略。
 |---|---|
 | W1 全套申报（默认）：「我要申请软著」「帮我准备材料」且给了代码目录 | Phase 0 → 0.5 → 1 → 2 双线 → 3 |
 | W2 只做风险体检：已有材料，问「有没有问题」「会不会被驳回」 | 直接派风控官，跳过 Phase 1，出问题清单与必改项 |
-| W3 只做材料：「我只要源程序文档和说明书」 | Phase 0 简化确认 → 派材料工程师 → 主理人验收后交付 |
-| W4 只要小白指导：「第一次办，不知道怎么弄」 | 派指导设计师；可先跑一次扫描拿真实数据 |
-| W5 材料复核 + 修补：被补正了或想要第二意见 | 风控官先出问题清单 → 材料工程师按清单修 → 主理人复核 |
+| W3 只做材料：「我只要源程序文档和说明书」 | Phase 0 简化确认 → 派材料工程师；不可用时主理人出带来源标签的内联初稿 → 主理人验收并标注审阅状态后交付 |
+| W4 只要小白指导：「第一次办，不知道怎么弄」 | 派指导设计师；不可用时主理人出带来源标签的内联初稿；可先跑一次扫描拿真实数据 |
+| W5 材料复核 + 修补：被补正了或想要第二意见 | 风控官先出问题清单 → 材料工程师按清单修 → 主理人复核；角色不可用时主理人可整理初稿问题清单并继续修补，但标注未独立审阅且不能称作第二专家意见 |
 | W6 只查名称：「这个名字能不能用」 | 只跑 Phase 0.5，给结论 + 备选名；不自动改名、不顺手做材料 |
 | W7 名称改了重做材料 | 对新名称重跑 0.5 → 无高危后重跑全部脚本；旧材料整份作废，页眉 / 封面 / 申请表三处都要重生成 |
 
