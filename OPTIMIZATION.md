@@ -1,3 +1,7 @@
+# v3.7.1 Version Metadata Update
+
+- Synced the plugin manifest and current documentation headings to version 3.7.1. Earlier release notes remain unchanged.
+
 # v3.7.0 Expert Method Adoption and Expanded Game Capabilities
 
 - Added five optional capability lines with focused skills, specialist roles, and reviewable templates: `game-telemetry-engineering` / `game-telemetry-engineer` / `18-telemetry.md`; `game-online-backend` / `game-backend-architect` / `19-online-backend.md`; `game-account-security` / `game-security-engineer` / `20-security-anticheat.md`; `game-accessibility` / `game-accessibility-specialist` / `21-accessibility.md`; and `wechat-minigame-operations` / `wechat-minigame-operator` / `22-wechat-minigame-operations.md`.

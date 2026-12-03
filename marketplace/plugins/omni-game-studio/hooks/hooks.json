@@ -1,0 +1,30 @@
+{
+  "description": "Route evidence-missing assessment requests and check their final responses.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/assessment_hooks.py\"",
+            "commandWindows": "py -3 \"${PLUGIN_ROOT}/hooks/assessment_hooks.py\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/assessment_hooks.py\"",
+            "commandWindows": "py -3 \"${PLUGIN_ROOT}/hooks/assessment_hooks.py\"",
+            "timeout": 3,
+            "statusMessage": "Checking assessment response"
+          }
+        ]
+      }
+    ]
+  }
+}

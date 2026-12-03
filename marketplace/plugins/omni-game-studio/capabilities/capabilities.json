@@ -1,6 +1,6 @@
 {
   "schema": "omni-capability-inventory/v1",
-  "description": "Machine-readable inventory of optional game production capability lines. Repository membership does not prove runtime, player, device, backend, telemetry, or platform verification.",
+  "description": "Repository-wide counts plus focused traceability records for the five optional capability lines added in v3.7.0; optional_capabilities is not a complete catalog of every plugin workflow. verification_evidence points to an evidence-collection template, not a completed run receipt. Repository membership does not prove runtime, player, device, backend, telemetry, or platform verification.",
   "counts": {
     "skills": 33,
     "game_skills": 28,

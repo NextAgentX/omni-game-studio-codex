@@ -146,7 +146,7 @@ python scripts/gen_ai_audio.py sfx --prompt "short bright pickup chime" --durati
 | 可访问性 | `game-accessibility` / `game-accessibility-specialist` | `templates/docs/21-accessibility.md` | 字幕、输入、认知、动态敏感或核心路径无障碍需求 | 设计支持、技术检查和代表性玩家任务分别留证 |
 | 微信小游戏运营 | `wechat-minigame-operations` / `wechat-minigame-operator` | `templates/docs/22-wechat-minigame-operations.md` | 微信平台上线、分享承接、审核拒绝或版本运营 | 当前官方规则、候选包、后台材料和回滚证据 |
 
-能力清单和对应检查集中在 `capabilities/capabilities.json`，仓库自检会确认技能、角色、模板存在且计数没有漂移。清单只证明仓库存量；`NOT ASSESSED: repository inventory only; deployed services, collectors, devices, representative players, builds, and platform approval require target-project evidence`。
+机器可读清单位于 <code>capabilities/capabilities.json</code>；其中 <code>optional_capabilities</code> 目前只追踪 v3.7.0 新增的五条可选能力，不是全部工作流的路由总表；文件中的数量是全仓统计，仓库自检会核对所列技能、角色和模板及计数。<code>verification_evidence</code> 指向证据收集模板，不是已完成的运行回执。清单只证明仓库存量；NOT ASSESSED: repository inventory only; deployed services, collectors, devices, representative players, builds, and platform approval require target-project evidence。
 
 ### 仓库自检
 

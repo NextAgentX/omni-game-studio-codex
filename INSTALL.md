@@ -1,4 +1,4 @@
-# Omni Game Studio v3.7.0 安装与 AI 素材使用
+# Omni Game Studio v3.7.1 安装与 AI 素材使用
 
 本仓库支持通过 GitHub 插件市场在线安装和升级，也保留本地市场安装方式；包含 33 个技能（28 个游戏制作 + 5 个软著申报）、16 个脚本、27 份文档模板（23 份制作文档 + 4 份软著模板）、三个游戏引擎起步模板，以及 25 个可选角色配置。本地化、UA/ASO、多人网络、在线后端、遥测、账号安全、可访问性、微信小游戏运营、经济平衡、技术美术、社区运营和可用性试玩等专项按项目需求启用，不新增强制阶段门禁。Unreal Engine 5 有独立技能与角色，但暂未提供起步模板，需由 `unreal-engineer` 生成工程骨架。插件不会自带 API 凭证或保证模型调用额度。
 
@@ -58,13 +58,21 @@ codex plugin add omni-game-studio@omni-game-studio-plugins
 codex plugin list
 ```
 
+## Codex 桌面评审 hooks
+
+插件为 Codex 桌面配置了本地生命周期 hook，用于给三类证据缺失评审补充输出要求，并在最终答复不合格时最多触发两次自动返修。Hook 脚本位于 `marketplace/plugins/omni-game-studio/hooks/`；它只保存评审类型、重试次数和创建时间，不保存提示词或答复正文。
+
+安装插件后，在 Codex 桌面打开 **Settings → Hooks**（或 composer 中的 **Review hooks**），检查 `omni-game-studio` 的当前 hook 定义并信任后，才会运行。修改 hook 配置或脚本后需要再次审核。受支持的事件和信任规则见[官方 Codex Hooks 文档](https://developers.openai.com/codex/hooks)。
+
+生命周期 hooks 面向本地 Codex 桌面插件；包含 hooks 的插件不能提交到 OpenAI 公共插件目录。达到两次返修上限仍未通过时，Codex 会显示警告，需人工修订；此机制不验证证据真实性，也不保证硬性拒发。`omni_state.py assessment check` 仍可单独用于检查保存的 Markdown 草稿。
+
 ## AI 图片和动效
 
 Codex 会话内置的图像生成工具由宿主提供，可直接生成或编辑图像；工具是否可用取决于当前会话。插件还提供 OpenAI Images API 直接调用脚本，需单独设置 `OPENAI_API_KEY`；Codex 对话凭据不会自动充当 API 密钥。
 
 ```bash
 # 根据实际插件缓存路径调整 PL
-PL="$HOME/.codex/plugins/cache/omni-game-studio-plugins/omni-game-studio/3.6.1"
+PL="$HOME/.codex/plugins/cache/omni-game-studio-plugins/omni-game-studio/3.7.1"
 python "$PL/scripts/split_sprite_sheet.py" --input raw/run_sheet.png --cols 4 --rows 2 --frames 8 --fps 12 --loop --out-dir assets/animation/run --backup-dir doc/temp/run-frames
 python "$PL/scripts/gen_ai_image.py" --prompt "small astronaut waves, 8-frame animation" --format gif --frames 8 --out assets/animation/wave.gif --backup-dir doc/temp
 ```
@@ -77,7 +85,7 @@ python "$PL/scripts/gen_ai_image.py" --prompt "small astronaut waves, 8-frame an
 
 ```bash
 # 先预览，不联网、不计费、不需要密钥
-PL="$HOME/.codex/plugins/cache/omni-game-studio-plugins/omni-game-studio/3.6.1"
+PL="$HOME/.codex/plugins/cache/omni-game-studio-plugins/omni-game-studio/3.7.1"
 python "$PL/scripts/gen_ai_audio.py" sfx --prompt "short bright pickup chime" --duration 1 --out assets/audio/pickup.mp3 --dry-run
 # 去掉 --dry-run 后才实际请求生成
 python "$PL/scripts/gen_ai_audio.py" music --prompt "gentle space exploration" --duration 30 --instrumental --out assets/audio/main.mp3

@@ -166,7 +166,7 @@ Enable these lines only when the game needs them:
 | Accessibility | `game-accessibility` / `game-accessibility-specialist` | `templates/docs/21-accessibility.md` | Captions, input alternatives, cognition, motion sensitivity, or an accessible core path | Keep design support, technical checks, and representative-player validation distinct |
 | WeChat mini-game operations | `wechat-minigame-operations` / `wechat-minigame-operator` | `templates/docs/22-wechat-minigame-operations.md` | Launch, sharing, rejected review, or version operations on WeChat | Current official rules, candidate package, console materials, and rollback evidence |
 
-The machine-readable inventory lives in `capabilities/capabilities.json`. Repository validation checks that listed skills, roles, and templates exist and that README counts do not drift. This proves repository inventory only. `NOT ASSESSED: repository inventory only; deployed services, collectors, devices, representative players, builds, and platform approval require target-project evidence`.
+The machine-readable inventory lives in <code>capabilities/capabilities.json</code>. Its <code>optional_capabilities</code> array tracks only the five optional lines added in v3.7.0; it is not a complete routing catalog. Counts cover the whole repository. The <code>verification_evidence</code> field points to an evidence-collection template, not a completed run receipt. Validation checks listed targets and README counts. This proves repository inventory only. NOT ASSESSED: repository inventory only; deployed services, collectors, devices, representative players, builds, and platform approval require target-project evidence.
 
 ### Repository checks
 

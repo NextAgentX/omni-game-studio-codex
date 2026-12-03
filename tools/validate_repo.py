@@ -210,6 +210,57 @@ def check_plugin(plugin: Path, rep: Reporter) -> str | None:
     return version
 
 
+def check_plugin_hooks(plugin: Path, root: Path, rep: Reporter) -> None:
+    rep.section("plugin lifecycle hooks")
+    manifest = load_json(plugin / ".codex-plugin" / "plugin.json", rep)
+    if manifest is None:
+        return
+    hooks_ref = manifest.get("hooks")
+    if not isinstance(hooks_ref, str) or not hooks_ref.startswith("./"):
+        rep.fail("plugin.json: hooks must be a ./-prefixed path")
+        return
+    relative = Path(hooks_ref[2:])
+    if ".." in relative.parts:
+        rep.fail("plugin.json: hooks path must stay inside the plugin")
+        return
+    hooks_path = plugin / relative
+    if not hooks_path.is_file():
+        rep.fail(f"plugin.json: hooks path {hooks_ref!r} not found")
+        return
+    config = load_json(hooks_path, rep)
+    if config is None:
+        return
+    events = config.get("hooks")
+    required_events = ("UserPromptSubmit", "Stop")
+    if not isinstance(events, dict):
+        rep.fail(f"{hooks_path.relative_to(root)}: hooks must be an object")
+        return
+    for event_name in required_events:
+        groups = events.get(event_name)
+        handlers = [
+            handler
+            for group in groups if isinstance(group, dict)
+            for handler in (group.get("hooks") or []) if isinstance(handler, dict)
+        ] if isinstance(groups, list) else []
+        if not any(
+            handler.get("type") == "command"
+            and "assessment_hooks.py" in str(handler.get("command", ""))
+            and "assessment_hooks.py" in str(handler.get("commandWindows", ""))
+            for handler in handlers
+        ):
+            rep.fail(f"{hooks_path.relative_to(root)}: {event_name} must invoke assessment_hooks.py on all supported hosts")
+    script = plugin / "hooks" / "assessment_hooks.py"
+    if not script.is_file():
+        rep.fail(f"{script.relative_to(root)}: missing")
+    else:
+        try:
+            compile(script.read_text(encoding="utf-8"), str(script), "exec")
+        except SyntaxError as exc:
+            rep.fail(f"{script.relative_to(root)}: SyntaxError line {exc.lineno}: {exc.msg}")
+        else:
+            rep.ok("Codex assessment hooks are configured and syntactically valid")
+
+
 def check_skills(plugin: Path, root: Path, rep: Reporter) -> None:
     rep.section("skills")
     skills_dir = plugin / "skills"
@@ -482,6 +533,7 @@ def main() -> int:
     plugin = root / PLUGIN_DIR
     version = check_plugin(plugin, rep) if plugin.is_dir() else None
     if plugin.is_dir():
+        check_plugin_hooks(plugin, root, rep)
         check_skills(plugin, root, rep)
         check_capabilities(plugin, root, rep)
         check_scripts(plugin, root, rep)

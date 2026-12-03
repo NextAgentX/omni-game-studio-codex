@@ -1,11 +1,12 @@
 {
   "name": "omni-game-studio",
-  "version": "3.7.0",
+  "version": "3.7.1",
   "description": "Game production skills for Cocos Creator, Unity, Godot and Unreal Engine 5, plus a standalone Three.js/Vite browser-game workflow, with concept, economy, technical art, multiplayer architecture, telemetry engineering, online backend design, account security and anti-abuse, accessibility, usability playtesting, community operations, localization QA, user acquisition, app-store optimization, WeChat mini-game operations, release, live-ops and evidence-based game data analysis. Includes AI media guidance and a China software copyright filing line.",
   "author": {
     "name": "AgentX"
   },
   "license": "MIT",
+  "hooks": "./hooks/hooks.json",
   "keywords": [
     "game development",
     "game design",

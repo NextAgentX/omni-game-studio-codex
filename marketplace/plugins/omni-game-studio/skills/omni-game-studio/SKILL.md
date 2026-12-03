@@ -161,7 +161,17 @@ Phase 3  game-qa-engineer → 试玩任务与观察口径；有实际试玩记�
 Phase 4  你按预设阈值给 GO / ITERATE / NO-GO / NOT ASSESSED + 理由与证据路径
 ```
 
-每条关键假设都要写目标玩家/情境、可观察行为、最小测试和测试前约定的阈值。把玩家实际行为、玩家原话和设计者解释分开；小样本探索性结果要说明局限。没有可玩版本或实际观察时必须标记 `NOT ASSESSED`，给出下一次最小验证，不推断“玩家觉得好玩”。`GO` 只能由实际证据对照预设标准支持；文档齐全、专家判断或未执行的测试计划都不算通过。
+每条关键假设都要写目标玩家/情境、可观察行为、最小测试和测试前约定的阈值。把玩家实际行为、玩家原话和设计者解释分开；小样本探索性结果要说明局限。每次总结按下表输出状态；状态值使用标准词，证据和建议分列：
+
+| 工作域 | 设计检查 | 技术/集成验证 | 玩家/语言审校验证 | 综合状态 | 下一步 |
+|---|---|---|---|---|---|
+| 玩法体验 | `NOT ASSESSED`（无试玩时） | `NOT ASSESSED`（无运行证据时） | `NOT ASSESSED`（无玩家记录时） | `NOT ASSESSED` | 最小试玩任务 |
+| 本地化 | `NOT ASSESSED`（无目标语言审校时） | `NOT ASSESSED`（无集成构建时） | `NOT ASSESSED`（无语言审校记录时） | `NOT ASSESSED` | 目标语言与构建 LQA |
+| 可访问性 | `NOT ASSESSED`（无设计检查记录时） | `NOT ASSESSED`（无目标构建检查时） | `NOT ASSESSED`（无相关玩家验证时） | `NOT ASSESSED` | 核心路径验证 |
+
+使用时删去不相关行，并用实际证据更新状态。`GO` 只在实际证据达到预设标准时使用。每个 `PASS`、`GO` 或环境事实均附本轮可访问的证据路径、工具结果或来源；没有证据时状态保持 `NOT ASSESSED`，环境信息写“未提供”。阶段/排期建议放在状态表之后单独列出。
+
+每次交付玩法或多域验收答复前，把最终 Markdown 草稿通过标准输入交给门禁：玩法评审使用 `python scripts/omni_state.py assessment check --kind gameplay --input -`，多域验收使用 `python scripts/omni_state.py assessment check --kind multi-domain --input -`。退出码为 0 后再发送；按失败项修订后重跑。聊天答复使用同一状态表和证据行格式。
 ## Workflow E：单点直调
 
 问题只落在一个域内时，直接派一个角色，不要走全套：

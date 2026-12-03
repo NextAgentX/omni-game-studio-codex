@@ -4,7 +4,7 @@
 
 | 脚本 | 作用 | 依赖 |
 |------|------|------|
-| `omni_state.py` | 流水线状态与阶段门禁（init / status / check / advance / set）；`evidence` 校验截图证据与新鲜度；`checkpoint` 写会话检查点 | 无 |
+| `omni_state.py` | 流水线状态与阶段门禁（init / status / check / advance / set）；`evidence` 校验截图证据与新鲜度；`assessment` 校验玩法、多域和 Three.js 评审输出；`checkpoint` 写会话检查点 | 无 |
 | `validate_assets.py` | 资源校验；`--final` 为发布终检（拦 draft、缺 license、无 alpha、实底图） | Pillow（终检必需） |
 | `gen_placeholder_art.py` | 生成占位图（仅用于验证管线，**不是正式资源**） | Pillow |
 | `process_art.py` | 正式图后处理：抠背景色、裁透明边、等比缩放到规格、九宫格可行性检查 | Pillow |
@@ -40,6 +40,9 @@ python build_check.py --project /path/to/threejs-game --run          # 构建 di
 python build_check.py --project /path/to/threejs-game --out build/web --run
 python build_check.py --project /path/to/threejs-game --verify dist  # 校验并报告已有发布文件
 python build_check.py --project /tmp/demo --capture-only first-look --dry-run
+python omni_state.py assessment check --kind gameplay --input docs/gameplay-review.md
+python omni_state.py assessment check --kind multi-domain --input docs/acceptance-review.md
+python omni_state.py assessment check --kind threejs --input -  # read Markdown from stdin
 python skill_lint.py
 ```
 
@@ -53,6 +56,8 @@ python skill_lint.py
 - **占位可追溯**：`placeholder: true` 保留在 manifest 里，使用 `--final` 阻止发布。
 - **门禁边界**：`omni_state.py` 只检查各阶段文档，不会自动验证资源、构建或真机表现。应分别运行资源终检和构建检查；产物存在也不证明内容正确或是本次生成。
 - **网页包体口径**：Three.js 报告把源目录与发布产物分开；逐项列出本地文件的原始字节和标准库 gzip 估算，并列出构建产物中的 URL 字符串供核对（URL 字符串不一定会触发远程请求）。gzip 数字是估算值；体积报告不代表网页已在浏览器运行、性能达标或视觉验收通过。
+- **评审输出门**：`omni_state.py assessment check` 检查标准状态字段、验证步骤和环境声明的同一行来源标记；它验证结构与引用格式，不会证明引用材料真实或结论正确。
+- **Codex 答复返修 hook**：`hooks/assessment_hooks.py` 在证据缺失评审请求上附加输出要求，并在 `Stop` 时运行同一结构检查，最多请求两次返修；Codex 桌面需先审核并信任该插件 hook。无关请求不触发，hook 只保存评审类型和重试计数，不保存对话正文；达到重试上限仍失败时会提示人工核对。
 - **证据有绑定**：`--capture` 写出的 `receipt.json` 记录所覆盖文件的 sha256。被覆盖的文件改了，证据就显示过期——过期的截图不算证据。
 - **没有就说不适用**：截不到画面时返回 `NOT ASSESSED` 而不是成功码。Three.js 网页需要预览服务器和 Playwright/浏览器自动化截图命令；可通过 `--capture-cmd` 接入。评不出来不等于评过了。
 - **状态保护**：初始化不会覆盖已有状态；`set` 仅允许修改 project、engine、engine_version 和 platforms。

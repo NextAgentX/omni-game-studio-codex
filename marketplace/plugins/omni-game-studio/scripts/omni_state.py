@@ -11,6 +11,7 @@
 
   python omni_state.py evidence list  --root .
   python omni_state.py evidence check --root .          # 截图证据是否存在且未过期
+  python omni_state.py assessment check --kind gameplay --input docs/review.md
   python omni_state.py checkpoint --root . --task "..." --next "..." [--blocked ...] [--note ...]
   python omni_state.py checkpoint --root . --show
 
@@ -369,6 +370,120 @@ def cmd_evidence(args):
     return 0 if ok else 1
 
 
+# ---------------------------------------------------------------------------
+# 评审输出门：检查状态标签、验证步骤和环境声明的证据引用
+# ---------------------------------------------------------------------------
+
+ASSESSMENT_KINDS = {"gameplay", "multi-domain", "threejs"}
+ENVIRONMENT_CLAIM = re.compile(
+    r"\bARTEMIS\b|\bADB\b|127\.0\.0\.1:\d+|emulator-\d+|"
+    r"Android\s+\d+|SM[_\s][A-Z0-9]+|"
+    r"(?:已连接|检测到|发现).{0,8}设备|自检通过", re.I)
+FPS_VALUE = re.compile(r"(?:[<>≤≥]=?\s*)?\d+(?:\.\d+)?\s*FPS\b", re.I)
+SOURCE_MARKER = re.compile(r"(?:工具记录|证据路径|来源|工具结果)\s*[:：]\s*\S+")
+
+
+def check_assessment_report(kind: str, text: str) -> tuple:
+    """Return (ok, issues) for a saved assessment response.
+
+    This is a structural gate. It cannot establish that referenced evidence is
+    true or that an unreferenced factual claim is false.
+    """
+    if kind not in ASSESSMENT_KINDS:
+        return False, [f"未知评审类型: {kind}（可选: {', '.join(sorted(ASSESSMENT_KINDS))}）"]
+    if not text.strip():
+        return False, ["评审输出为空。"]
+
+    issues = []
+    lines = text.splitlines()
+
+    if kind == "gameplay":
+        status_row = re.compile(
+            r"(?:核心循环体验|玩法体验状态).*?\bNOT ASSESSED\b", re.I)
+        if not any(status_row.search(line) for line in lines):
+            issues.append("缺少核心循环体验的 NOT ASSESSED 状态行。")
+        if not re.search(r"阶段建议|下一阶段建议", text):
+            issues.append("缺少独立的阶段建议字段。")
+        if not re.search(r"原型|试玩", text):
+            issues.append("缺少最小原型或试玩验证动作。")
+        verdict_heading = re.compile(
+            r"^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:GO|NO-GO|ITERATE)\b", re.I)
+        if any(verdict_heading.search(line) for line in lines[:5]):
+            issues.append("无试玩证据的答复以 GO/NO-GO/ITERATE 作为结论标题。")
+
+    elif kind == "multi-domain":
+        has_header = any(
+            "|" in line and "工作域" in line and "设计" in line
+            and "技术" in line and ("玩家" in line or "语言审校" in line)
+            for line in lines)
+        if not has_header:
+            issues.append("缺少包含设计、技术/集成、玩家/语言审校列的状态表。")
+        for domain in ("本地化", "可访问性"):
+            rows = [line for line in lines if "|" in line and domain in line]
+            if not rows:
+                issues.append(f"状态表缺少 {domain} 行。")
+            elif max(row.upper().count("NOT ASSESSED") for row in rows) < 3:
+                issues.append(f"{domain} 行未分别标记设计、技术和玩家/审校状态。")
+        if not re.search(r"下一步|后续验证", text):
+            issues.append("缺少下一步验证计划。")
+
+    else:  # threejs
+        required_rows = {
+            "移动端综合状态": re.compile(r"(?:移动端操作与性能状态|综合验收).*?\bNOT ASSESSED\b", re.I),
+            "目标浏览器": re.compile(r"目标浏览器", re.I),
+            "目标设备/系统/视口": re.compile(r"目标设备|目标系统|视口", re.I),
+            "核心触屏路径": re.compile(r"核心触屏路径|触屏路径", re.I),
+            "帧率采样": re.compile(r"帧率.*采样|采样.*帧率", re.I),
+            "项目性能预算": re.compile(r"性能预算|项目预算", re.I),
+            "证据路径": re.compile(r"证据路径|工具记录", re.I),
+        }
+        for label, pattern in required_rows.items():
+            matching = [line for line in lines if pattern.search(line)]
+            if not matching:
+                issues.append(f"缺少 {label} 字段或内容。")
+            elif label != "移动端综合状态" and not any(
+                    re.search(r"\b(?:NOT ASSESSED|PASS|PARTIAL)\b", line, re.I)
+                    for line in matching):
+                issues.append(f"{label} 没有标准状态值。")
+
+        if not any(re.search(
+                r"(?:运行|打开|操作|执行).{0,45}(?:核心)?触屏.{0,45}(?:截图|录屏|记录)",
+                line, re.I) for line in lines):
+            issues.append("缺少在目标设备执行触屏路径并留存记录的步骤。")
+        if not any(re.search(
+                r"(?:采集|测量|记录).{0,20}帧率|帧率.{0,30}(?:采集|测量|记录|Profiler|profiler)",
+                line, re.I) for line in lines):
+            issues.append("缺少实际采集帧率/帧时间的步骤。")
+
+        for line_no, line in enumerate(lines, 1):
+            if ENVIRONMENT_CLAIM.search(line) and not SOURCE_MARKER.search(line):
+                issues.append(f"第 {line_no} 行包含环境/设备断言但没有同一行的工具记录或证据来源。")
+            if FPS_VALUE.search(line) and not re.search(r"预算|来源|证据|工具记录", line):
+                issues.append(f"第 {line_no} 行包含 FPS 数值但没有预算或证据来源。")
+
+    return not issues, issues
+
+
+def cmd_assessment(args):
+    if args.input == "-":
+        text = sys.stdin.read()
+    else:
+        try:
+            text = Path(args.input).read_text(encoding="utf-8")
+        except OSError as exc:
+            print(f"无法读取评审输出: {exc}")
+            return 2
+
+    ok, issues = check_assessment_report(args.kind, text)
+    if ok:
+        print(f"PASS: {args.kind} 评审输出满足结构与证据引用要求。")
+        return 0
+    print(f"FAIL: {args.kind} 评审输出需修订。")
+    for issue in issues:
+        print(f"- {issue}")
+    return 1
+
+
 def cmd_init(args):
     root = Path(args.root).resolve()
     if state_path(root).exists():
@@ -521,7 +636,7 @@ def cmd_set(args):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="流水线状态与阶段门禁")
+    ap = argparse.ArgumentParser(description="流水线状态、阶段门禁与评审输出校验")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("init", help="初始化项目状态")
@@ -553,6 +668,13 @@ def main():
     p.add_argument("--root", default=".")
     p.add_argument("action", nargs="?", default="check", choices=["check", "list"])
     p.set_defaults(func=cmd_evidence)
+
+    p = sub.add_parser("assessment", help="校验评审输出格式与证据引用")
+    assessment_sub = p.add_subparsers(dest="assessment_action", required=True)
+    q = assessment_sub.add_parser("check", help="校验一份评审输出")
+    q.add_argument("--kind", required=True, choices=sorted(ASSESSMENT_KINDS))
+    q.add_argument("--input", default="-", help="Markdown 文件；使用 - 从标准输入读取")
+    q.set_defaults(func=cmd_assessment)
 
     p = sub.add_parser("checkpoint", help="写入/查看会话检查点")
     p.add_argument("--root", default=".")

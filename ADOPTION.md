@@ -5,7 +5,7 @@
 
 > 注：以上是本文件撰写时 v3.5.0 的历史基线快照，分析结论不随工作树改写。工作树后续加入的 Unreal 工程师与技能（15 skills / 9 subagents）已随 v3.6.0 发布，见 OPTIMIZATION.md 的 v3.6.0 区块。
 
-定位差异先说清：CCGS 是**给单个游戏项目用的模板**（克隆到你自己的游戏仓库里，跟着游戏一起演进）；本项目是**分发的插件**（装到任意仓库，不能假设项目结构）。因此 CCGS 里大量"改宿主配置"的机制（hooks / settings.json / statusline / permissions）**不可移植**；真正值钱的是它的**流程设计与质量闭环**。
+定位差异先说清：CCGS 是**给单个游戏项目用的模板**（克隆到你自己的游戏仓库里，跟着游戏一起演进）；本项目是**分发的插件**（装到任意仓库，不能假设项目结构）。CCGS 里依赖项目级宿主配置的流程不能一对一照搬；当前 Codex 桌面插件支持生命周期 hooks，但要在本地安装并由用户审核、信任，事件覆盖也不同。适合移植的是小范围质量闭环，不是整套宿主配置。
 
 ---
 
@@ -92,7 +92,7 @@ CCGS 的三个设计细节值得一并抄：
 | 反面项 | 原因 |
 |---|---|
 | 74 skills / 49 agents 的规模 | 维护成本压倒收益；他们自己的数据证明更重的流程不产出更好的游戏。我们 14 个 skill 是优势，不是欠账 |
-| hooks / settings.json / permissions / statusline | Claude Code 专有能力，Codex 无对应扩展点。要的是机制思想，不是这些文件 |
+| hooks / settings.json / permissions / statusline | Codex 桌面插件现支持经用户审核、信任的生命周期 hooks；Claude Code 的项目配置、状态栏与权限规则仍不能照搬。仅接入局部输出检查，不复刻 15 个全工具 hook。参考：[Codex Hooks](https://developers.openai.com/codex/hooks)、[插件生命周期 hooks](https://developers.openai.com/plugins/build/plugins#bundled-mcp-servers-and-lifecycle-hooks) |
 | 15 个 hook 挂在每次工具调用上 | 他们得在 README 里专门解释"这不是性能问题"，说明已经是个包袱 |
 | 92 KB CHANGELOG + 87 KB UPGRADING | 模板类项目的维护税。插件靠语义化版本 + 迁移说明即可 |
 
