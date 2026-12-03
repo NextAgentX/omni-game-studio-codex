@@ -181,3 +181,6 @@ Run: `python tools/validate_repo.py`
 Expected: all four adapter entries resolve; docs do not say behavior-verified before transcripts exist.
 
 ---
+
+
+**SDD fix round 3 report:** Added Windows-aware symlink test helper matching package-builder tests; only link-creation `OSError`/`NotImplementedError` triggers a precise skip. Added three isolated fixtures for an escaping skill-local source symlink, an escaping symlink inside a recursively copied resource directory, and a managed generated bundle directory replaced by an outside symlink. Each asserts `WorkBuddyGenerationError` and that outside files remain unchanged. All three ran (no skips). Final checks: 14 focused WorkBuddy tests passed; fresh package build succeeded; repo validator passed (257 checks, 0 warnings, 0 errors); `git diff --check` passed. Canonical package resources were not modified.

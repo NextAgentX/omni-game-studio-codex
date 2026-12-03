@@ -11,6 +11,27 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class WorkBuddyPackageGenerationTests(unittest.TestCase):
+    def _symlink_or_skip(self, link, target, is_dir=False):
+        try:
+            link.symlink_to(target, target_is_directory=is_dir)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"symlink creation unavailable: {exc}")
+
+    def _single_skill_fixture(self, root, body):
+        source = root / "plugin/skills/demo-skill"
+        source.mkdir(parents=True)
+        (source / "SKILL.md").write_text(
+            f"---\nname: demo-skill\ndescription: Symlink safety fixture\n---\n{body}\n",
+            encoding="utf-8",
+        )
+        metadata = root / "metadata.json"
+        metadata.write_text(json.dumps({"demo-skill": {
+            "display_name": "演示", "display_name_en": "Demo Skill",
+            "description_zh": "符号链接测试", "description_en": "Symlink safety fixture",
+            "version": "1.0.0", "author": "AgentX",
+        }}, ensure_ascii=False), encoding="utf-8")
+        return root / "plugin/skills", metadata, root / "generated/skills"
+
     def test_generated_skill_layout_metadata_and_canonical_body(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "out"
@@ -156,6 +177,51 @@ class WorkBuddyPackageGenerationTests(unittest.TestCase):
             metadata.write_text(json.dumps({"missing-skill": {"display_name":"缺失","display_name_en":"Missing","description_zh":"缺失资源","description_en":"Missing resource test","version":"1.0.0","author":"AgentX"}}), encoding="utf-8")
             with self.assertRaisesRegex(WorkBuddyGenerationError, "not found"):
                 generate_skills(root / "plugin/skills", metadata, root / "generated/skills")
+
+    def test_skill_local_resource_symlink_cannot_read_outside_allowed_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source_dir, metadata, output = self._single_skill_fixture(root, "See references/outside.md")
+            outside = root / "outside.md"
+            outside.write_text("keep external source", encoding="utf-8")
+            link = source_dir / "demo-skill/references/outside.md"
+            link.parent.mkdir()
+            self._symlink_or_skip(link, outside)
+            with self.assertRaisesRegex(WorkBuddyGenerationError, "escapes its canonical root"):
+                generate_skills(source_dir, metadata, output)
+            self.assertEqual(outside.read_text(encoding="utf-8"), "keep external source")
+
+    def test_recursive_resource_tree_symlink_cannot_copy_outside_content(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source_dir, metadata, output = self._single_skill_fixture(root, "See templates/docs/")
+            docs = root / "plugin/templates/docs"
+            docs.mkdir(parents=True)
+            (docs / "local.md").write_text("local", encoding="utf-8")
+            outside = root / "outside.md"
+            outside.write_text("keep external tree target", encoding="utf-8")
+            self._symlink_or_skip(docs / "escape.md", outside)
+            with self.assertRaisesRegex(WorkBuddyGenerationError, "symlink"):
+                generate_skills(source_dir, metadata, output)
+            self.assertEqual(outside.read_text(encoding="utf-8"), "keep external tree target")
+
+    def test_managed_output_skill_directory_symlink_cannot_touch_outside_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source_dir, metadata, output = self._single_skill_fixture(root, "No external resources.")
+            generate_skills(source_dir, metadata, output)
+            outside = root / "outside-bundle"
+            outside.mkdir()
+            keep = outside / "keep.txt"
+            keep.write_text("keep external bundle", encoding="utf-8")
+            generated_skill = output / "demo-skill"
+            for child in generated_skill.iterdir():
+                child.unlink()
+            generated_skill.rmdir()
+            self._symlink_or_skip(generated_skill, outside, is_dir=True)
+            with self.assertRaisesRegex(WorkBuddyGenerationError, "symlink"):
+                generate_skills(source_dir, metadata, output)
+            self.assertEqual(keep.read_text(encoding="utf-8"), "keep external bundle")
 
     def test_manifest_and_registry_defer_experts_and_have_no_mcp_dependency(self):
         manifest = json.loads((ROOT / "adapters/workbuddy/adapter.json").read_text(encoding="utf-8"))
