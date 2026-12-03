@@ -45,20 +45,20 @@
 - Adapter package exposes shared `skills/`, 25 Markdown subagent definitions, and host tool map. The renderer writes role files from the canonical TOML prompts; do not hand-maintain prompt copies.
 - Claude hook and MCP files are included only when backed by the shared checker or a real MCP server configuration.
 
-- [ ] **Step 1: Add manifest tests**
+- [x] **Step 1: Add manifest tests**
 
 Assert the Claude plugin manifest resolves the shared skills, all 25 agent definitions parse their required frontmatter, and every generated role name maps to one `subagents/*.toml` source.
 
-- [ ] **Step 2: Run focused manifest tests**
+- [x] **Step 2: Run focused manifest tests**
 
 Run: `python -m unittest tools.tests.test_agent_adapter_manifests.ClaudeAdapterTests -v`
 Expected: FAIL because the adapter does not exist yet.
 
-- [ ] **Step 3: Add the Claude plugin and role adapter**
+- [x] **Step 3: Add the Claude plugin and role adapter**
 
 Write native plugin metadata and install/update instructions. Extend the deterministic renderer to emit Claude Code agent frontmatter while preserving each TOML `developer_instructions` body exactly; tests must compare every generated prompt body to its source.
 
-- [ ] **Step 4: Build and validate the Claude package**
+- [x] **Step 4: Build and validate the Claude package**
 
 Run: `python tools/build_agent_packages.py --target claude-code --out build/agent-packages`
 Expected: `build/agent-packages/claude-code/` contains `.claude-plugin/plugin.json`, `skills/`, and all role definitions.
@@ -79,20 +79,20 @@ Expected: `build/agent-packages/claude-code/` contains `.claude-plugin/plugin.js
 - Describe delegation through the DSH subagent provider/tool contract; do not emit Codex TOML as a DSH role config.
 - Map hook semantics only where the selected DSH version documents the event and return contract.
 
-- [ ] **Step 1: Add DSH package-contract tests**
+- [x] **Step 1: Add DSH package-contract tests**
 
 Assert the adapter declares a native skill source, a documented install command, provider-based role routing, and no undeclared hook event.
 
-- [ ] **Step 2: Run the DSH adapter tests**
+- [x] **Step 2: Run the DSH adapter tests**
 
 Run: `python -m unittest tools.tests.test_agent_adapter_manifests.DSHAdapterTests -v`
 Expected: FAIL until the DSH adapter metadata exists.
 
-- [ ] **Step 3: Add the DSH package and instructions**
+- [x] **Step 3: Add the DSH package and instructions**
 
 Use the DSH plugin manager or native skill roots according to the current official DSH docs. Document any version floor and limitations.
 
-- [ ] **Step 4: Build and validate the DSH package**
+- [x] **Step 4: Build and validate the DSH package**
 
 Run: `python tools/build_agent_packages.py --target dsh --out build/agent-packages`
 Expected: package contains shared skills and valid DSH metadata without Codex-only role files.
@@ -143,20 +143,20 @@ Run: `python tools/build_agent_packages.py --target workbuddy --out build/agent-
 - Any imported Claude hook must be transformed to TRAE's documented payload and response shape.
 - Role descriptions keep the existing specialist name and task scope.
 
-- [ ] **Step 1: Add TRAE manifest tests**
+- [x] **Step 1: Add TRAE manifest tests**
 
 Assert skill/agent roots match the documented TRAE paths, every generated role prompt matches its TOML source, and any hook declarations use supported event names and required fields.
 
-- [ ] **Step 2: Run focused TRAE tests**
+- [x] **Step 2: Run focused TRAE tests**
 
 Run: `python -m unittest tools.tests.test_agent_adapter_manifests.TRAEAdapterTests -v`
 Expected: FAIL until the TRAE package files exist.
 
-- [ ] **Step 3: Add skills, agents, and scoped hook configuration**
+- [x] **Step 3: Add skills, agents, and scoped hook configuration**
 
 Do not copy Codex hook JSON directly. Keep MCP optional and specify which TRAE window/runtime the instructions target.
 
-- [ ] **Step 4: Build and validate the TRAE package**
+- [x] **Step 4: Build and validate the TRAE package**
 
 Run: `python tools/build_agent_packages.py --target trae --out build/agent-packages`
 Expected: package contains valid skill and role paths; hook configuration is omitted when no supported mapping exists.
@@ -170,17 +170,17 @@ Expected: package contains valid skill and role paths; hook configuration is omi
 - Modify: `README.md`
 - Modify: `README.zh-CN.md`
 - Modify: `adapters/README.md`
+- Modify: `adapters/targets.json` (align DSH package availability status)
 
-- [ ] **Step 1: Add install/update instructions for Claude Code, DSH, WorkBuddy, and TRAE**
+- [x] **Step 1: Add install/update instructions for Claude Code, DSH, WorkBuddy, and TRAE**
 
 Include package route, supported features, prerequisites, update path, and runtime verification status for each.
 
-- [ ] **Step 2: Verify references and status wording**
+- [x] **Step 2: Verify references and status wording**
 
 Run: `python tools/validate_repo.py`
 Expected: all four adapter entries resolve; docs do not say behavior-verified before transcripts exist.
 
+Set DSH to `packaged` because its native skill package is now present and builds successfully; keep behavior verification unclaimed.
+
 ---
-
-
-**SDD fix round 3 report:** Added Windows-aware symlink test helper matching package-builder tests; only link-creation `OSError`/`NotImplementedError` triggers a precise skip. Added three isolated fixtures for an escaping skill-local source symlink, an escaping symlink inside a recursively copied resource directory, and a managed generated bundle directory replaced by an outside symlink. Each asserts `WorkBuddyGenerationError` and that outside files remain unchanged. All three ran (no skips). Final checks: 14 focused WorkBuddy tests passed; fresh package build succeeded; repo validator passed (257 checks, 0 warnings, 0 errors); `git diff --check` passed. Canonical package resources were not modified.
