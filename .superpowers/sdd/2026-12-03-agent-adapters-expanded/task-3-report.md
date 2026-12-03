@@ -24,3 +24,12 @@ The matrix and guide state that all targets are `packaged`. This indicates build
 Host install/runtime behavior remains unverified across all 19 targets because no host transcripts were supplied. Some host uninstall/update interfaces vary by version; the guide directs readers to host help/UI where the adapter source does not define a stable command. No host software was installed, no user-profile package was registered, and no marketplace was published.
 
 Pre-existing worktree changes in `docs/superpowers/plans/2026-12-03-agent-adapters-expanded.md` and untracked `build/` outputs were left untouched and excluded from the Task 3 commit.
+
+
+## Review repair and final approval
+
+The initial independent review found duplicate installation procedures, missing explicit version boundaries for Antigravity/Devin/Grok, and missing skill-file paths for Devin/Factory/Grok/Pi/Hermes/Muse. Commits `93c797e` and `271a2db` moved all 13 adapter README install sections to a pointer to `INSTALL.md`, documented the three version boundaries and vendor help paths, and added all remaining native skill paths.
+
+Independent re-review at `271a2db0df15ca187c6ed313f58416fdf9130ccd` returned **Approved** with no residual findings. Final `python tools/validate_repo.py`: **462 checks passed, 0 warnings, 0 errors**. Repository-relative Markdown links: **0 missing across 16 files**. `git diff --check`: passed.
+
+Task 3 is complete. Task 4 runtime verification remains pending and is handled separately.

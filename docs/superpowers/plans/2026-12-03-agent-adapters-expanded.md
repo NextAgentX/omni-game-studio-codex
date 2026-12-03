@@ -93,20 +93,20 @@ Expected: PASS.
 - Pi's compaction lifecycle hooks are available through extensions; subagent/task-list behavior remains optional companion integration.
 - Muse requires explicit plugin approval and records platform-specific availability.
 
-- [ ] **Step 1: Add package-contract tests for the five targets**
+- [x] **Step 1: Add package-contract tests for the five targets**
 
 Cover both OpenCode API variants, Pi compaction lifecycle events and optional companions, Qwen package route, Hermes observer return semantics, and Muse approval requirements.
 
-- [ ] **Step 2: Run the tests and verify they fail for missing adapters**
+- [x] **Step 2: Run the tests and verify they fail for missing adapters**
 
 Run: `python -m unittest tools.tests.test_agent_adapter_manifests.NativePackageAdapterTests -v`
 Expected: FAIL for the five missing adapters.
 
-- [ ] **Step 3: Add the native package files and install guides**
+- [x] **Step 3: Add the native package files and install guides**
 
 Use the versions and feature boundaries in `docs/research/agent-platform-compatibility.md`. Do not translate a hook or subagent behavior unless the target host exposes a documented equivalent.
 
-- [ ] **Step 4: Build and test all five packages**
+- [x] **Step 4: Build and test all five packages**
 
 Run: `python tools/build_agent_packages.py --target all --out build/agent-packages-expanded-2`
 Expected: all 13 expanded adapter packages build with version-specific metadata where required.
@@ -125,15 +125,15 @@ Expected: PASS.
 - Modify: `adapters/README.md`
 - Modify: `docs/research/agent-platform-compatibility.md`
 
-- [ ] **Step 1: Add install/update/uninstall instructions for the 13 expanded harnesses**
+- [x] **Step 1: Add install/update/uninstall instructions for the 13 expanded harnesses**
 
 Each entry states the exact package route, native skill path, role/hook/MCP support, trust or approval step, and version caveat.
 
-- [ ] **Step 2: Add the per-host support status table**
+- [x] **Step 2: Add the per-host support status table**
 
 Keep Codex App and Codex CLI separate. Mark all entries according to registry status; do not claim runtime behavior for a host lacking a transcript.
 
-- [ ] **Step 3: Run repository validation and link checks**
+- [x] **Step 3: Run repository validation and link checks**
 
 Run: `python tools/validate_repo.py`
 Expected: all 19 targets resolve. Also resolve every repository-relative Markdown link added to the installation guides and compatibility matrix to an existing path; the repository validator does not currently parse Markdown links.
