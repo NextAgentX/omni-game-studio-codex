@@ -1,0 +1,17 @@
+{
+  "target_id": "claude-code",
+  "packages": [
+    {
+      "name": "omni-game-studio",
+      "files": [
+        {"source": "adapters/claude-code/.claude-plugin/plugin.json", "destination": ".claude-plugin/plugin.json"},
+        {"source": "adapters/claude-code/README.md", "destination": "README.md"},
+        {"source": "adapters/claude-code/agents", "destination": "agents"},
+        {"source": "marketplace/plugins/omni-game-studio/skills", "destination": "skills"},
+        {"source": "marketplace/plugins/omni-game-studio/scripts", "destination": "scripts"},
+        {"source": "marketplace/plugins/omni-game-studio/templates", "destination": "templates"},
+        {"source": "marketplace/plugins/omni-game-studio/references", "destination": "references"}
+      ]
+    }
+  ]
+}

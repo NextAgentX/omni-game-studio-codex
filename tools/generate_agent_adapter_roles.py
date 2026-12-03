@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Render canonical subagent TOML prompts as host Markdown agent files."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import tomllib
+from pathlib import Path
+
+
+class RoleGenerationError(ValueError):
+    """A source role cannot be rendered safely."""
+
+
+def render_role(source: Path) -> tuple[str, str]:
+    try:
+        role = tomllib.loads(source.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        raise RoleGenerationError(f"cannot read role source {source}: {exc}") from exc
+    name = role.get("name")
+    description = role.get("description")
+    instructions = role.get("developer_instructions")
+    if not all(isinstance(value, str) and value for value in (name, description, instructions)):
+        raise RoleGenerationError(f"{source}: name, description, and developer_instructions are required")
+    if any(char in name for char in "\r\n"):
+        raise RoleGenerationError(f"{source}: role name must be one line")
+    # JSON string literals are valid YAML scalars and safely escape quotes/newlines.
+    document = f"---\nname: {json.dumps(name, ensure_ascii=False)}\ndescription: {json.dumps(description, ensure_ascii=False)}\n---\n{instructions}"
+    return name, document
+
+
+def generate_roles(source_dir: Path, output_dir: Path) -> list[Path]:
+    sources = sorted(source_dir.glob("*.toml"), key=lambda path: path.name)
+    if not sources:
+        raise RoleGenerationError(f"no TOML role sources found in {source_dir}")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    outputs: list[Path] = []
+    seen: set[str] = set()
+    for source in sources:
+        name, document = render_role(source)
+        if name in seen:
+            raise RoleGenerationError(f"duplicate role name: {name}")
+        seen.add(name)
+        destination = output_dir / f"{name}.md"
+        destination.write_text(document, encoding="utf-8", newline="")
+        outputs.append(destination)
+    return outputs
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-dir", type=Path, default=Path(__file__).resolve().parents[1] / "subagents")
+    parser.add_argument("--out-dir", type=Path, default=Path(__file__).resolve().parents[1] / "adapters" / "claude-code" / "agents")
+    args = parser.parse_args(argv)
+    try:
+        outputs = generate_roles(args.source_dir, args.out_dir)
+    except RoleGenerationError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(f"generated {len(outputs)} role definitions in {args.out_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
