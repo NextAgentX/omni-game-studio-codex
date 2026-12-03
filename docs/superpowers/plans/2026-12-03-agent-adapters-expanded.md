@@ -64,7 +64,7 @@ Implement adapters for Antigravity, Cursor, Devin CLI, Factory Droid, Gemini CLI
 
 - [ ] **Step 4: Build all eight packages**
 
-Run: `python tools/build_agent_packages.py --target all --out build/agent-packages`
+Run: `python tools/build_agent_packages.py --target all --out build/agent-packages-expanded-1`
 Expected: each of the eight package directories contains its native manifest and shared skills; no package claims unsupported hooks/agents.
 
 - [ ] **Step 5: Run focused adapter tests**
@@ -108,7 +108,7 @@ Use the versions and feature boundaries in `docs/research/agent-platform-compati
 
 - [ ] **Step 4: Build and test all five packages**
 
-Run: `python tools/build_agent_packages.py --target all --out build/agent-packages`
+Run: `python tools/build_agent_packages.py --target all --out build/agent-packages-expanded-2`
 Expected: all 13 expanded adapter packages build with version-specific metadata where required.
 
 Run: `python -m unittest tools.tests.test_agent_adapter_manifests.NativePackageAdapterTests -v`
@@ -136,7 +136,7 @@ Keep Codex App and Codex CLI separate. Mark all entries according to registry st
 - [ ] **Step 3: Run repository validation and link checks**
 
 Run: `python tools/validate_repo.py`
-Expected: all 19 targets resolve and no installation link is broken.
+Expected: all 19 targets resolve. Also resolve every repository-relative Markdown link added to the installation guides and compatibility matrix to an existing path; the repository validator does not currently parse Markdown links.
 
 ---
 
