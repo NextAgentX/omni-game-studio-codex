@@ -27,6 +27,12 @@ class PackageBuilderTests(unittest.TestCase):
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "adapter.json").write_text(json.dumps({"target_id": target, "packages": packages}))
 
+    def _symlink_or_skip(self, link, target, is_dir=False):
+        try:
+            link.symlink_to(target, target_is_directory=is_dir)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"symlink creation unavailable: {exc}")
+
     def test_copies_file_and_directory_and_builds_multiple_payloads(self):
         (self.root / "one.txt").write_text("one")
         (self.root / "tree").mkdir()
@@ -117,22 +123,44 @@ class PackageBuilderTests(unittest.TestCase):
         (source_dir / "safe.txt").write_text("safe")
         links = (
             (source_dir / "escape-file", outside_file, False),
-            (source_dir / "dangling", Path(self.temp.name) / "missing.txt", False),
+            (source_dir / "dangling", self.root / "missing.txt", False),
             (source_dir / "escape-dir", outside_dir, True),
         )
-        try:
-            for link, target, is_dir in links:
-                link.symlink_to(target, target_is_directory=is_dir)
+        for link, target, is_dir in links:
+            self._symlink_or_skip(link, target, is_dir)
+            self._manifest("sample", [{"name": "skill", "files": [
+                {"source": "payload", "destination": "first.txt"},
+                {"source": "tree", "destination": "tree"},
+            ]}])
+            with self.subTest(link=link.name), self.assertRaises(PackageBuildError):
+                build_packages(self.root, "sample", self.output)
+            self.assertFalse((self.output / "sample").exists())
+            link.unlink()
+
+    def test_rejects_output_inside_directory_reached_by_source_link(self):
+        source_dir = self.root / "tree"
+        source_dir.mkdir()
+        linked_dir = self.root / "linked-dir"
+        linked_dir.mkdir()
+        nested_output = linked_dir / "generated"
+        self._symlink_or_skip(source_dir / "portal", linked_dir, is_dir=True)
+        self._manifest("sample", [{"name": "skill", "files": [
+            {"source": "tree", "destination": "."},
+        ]}])
+        with self.assertRaisesRegex(PackageBuildError, "inside mapped source"):
+            build_packages(self.root, "sample", nested_output)
+        self.assertFalse(nested_output.exists())
+
+    def test_normalizes_relative_destination_separators_and_dot_segments(self):
+        cases = (("./assets", "assets"), ("assets/", "assets"), ("a//b", "a/b"))
+        for index, (destination, expected) in enumerate(cases):
+            with self.subTest(destination=destination):
+                output = Path(self.temp.name) / f"normalized-{index}"
                 self._manifest("sample", [{"name": "skill", "files": [
-                    {"source": "payload", "destination": "first.txt"},
-                    {"source": "tree", "destination": "tree"},
+                    {"source": "payload", "destination": destination},
                 ]}])
-                with self.subTest(link=link.name), self.assertRaises(PackageBuildError):
-                    build_packages(self.root, "sample", self.output)
-                self.assertFalse((self.output / "sample").exists())
-                link.unlink()
-        except (OSError, NotImplementedError) as exc:
-            self.skipTest(f"symlink creation unavailable: {exc}")
+                [package] = build_packages(self.root, "sample", output)
+                self.assertEqual((package / expected).read_text(), "payload")
 
     def test_rejects_output_nested_in_mapped_source(self):
         source_dir = self.root / "source-tree"
@@ -154,20 +182,14 @@ class PackageBuilderTests(unittest.TestCase):
 
         target_link_root = Path(self.temp.name) / "target-link-output"
         target_link_root.mkdir()
-        try:
-            (target_link_root / "sample").symlink_to(outside_target, target_is_directory=True)
-        except (OSError, NotImplementedError) as exc:
-            self.skipTest(f"symlink creation unavailable: {exc}")
+        self._symlink_or_skip(target_link_root / "sample", outside_target, is_dir=True)
         with self.assertRaises(PackageBuildError):
             build_packages(self.root, "sample", target_link_root)
         self.assertEqual(list(outside_target.iterdir()), [])
 
         package_link_root = Path(self.temp.name) / "package-link-output"
         (package_link_root / "sample").mkdir(parents=True)
-        try:
-            (package_link_root / "sample" / "skill").symlink_to(outside_package, target_is_directory=True)
-        except (OSError, NotImplementedError) as exc:
-            self.skipTest(f"symlink creation unavailable: {exc}")
+        self._symlink_or_skip(package_link_root / "sample" / "skill", outside_package, is_dir=True)
         with self.assertRaises(PackageBuildError):
             build_packages(self.root, "sample", package_link_root)
         self.assertEqual(list(outside_package.iterdir()), [])

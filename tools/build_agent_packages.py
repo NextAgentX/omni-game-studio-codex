@@ -51,11 +51,12 @@ def _safe_destination(value: object) -> PurePosixPath:
     windows_path = PureWindowsPath(value)
     if path.is_absolute() or windows_path.is_absolute() or windows_path.drive:
         raise PackageBuildError(f"unsafe package destination: {value!r}")
-    if value == ".":
-        return PurePosixPath()
-    parts = value.split("/")
-    for part in parts:
+    parts = []
+    for part in value.split("/"):
+        if part in ("", "."):
+            continue
         _validate_component(part, value)
+        parts.append(part)
     return PurePosixPath(*parts)
 
 
@@ -68,7 +69,7 @@ def _resolved_inside(path: Path, root: Path, label: str) -> Path:
     return resolved
 
 
-def _validate_source_tree(source: Path, repo_root: Path) -> Path:
+def _validate_source_tree(source: Path, repo_root: Path, output_root: Path) -> Path:
     """Resolve and inspect every descendant before a recursive copy can follow links."""
     try:
         resolved_root = source.resolve(strict=True)
@@ -86,6 +87,14 @@ def _validate_source_tree(source: Path, repo_root: Path) -> Path:
             resolved_directory.relative_to(repo_root)
         except (OSError, RuntimeError, ValueError) as exc:
             raise PackageBuildError(f"package source descendant is missing or escapes repository: {directory}") from exc
+        try:
+            output_root.relative_to(resolved_directory)
+        except ValueError:
+            pass
+        else:
+            raise PackageBuildError(
+                f"output directory must not be inside mapped source directory {directory}"
+            )
         identity = os.path.normcase(os.fspath(resolved_directory))
         if identity in ancestors:
             raise PackageBuildError(f"cyclic directory link in package source: {directory}")
@@ -154,16 +163,7 @@ def _prevalidate_package(
             source.relative_to(repo_root)
         except (OSError, RuntimeError, ValueError) as exc:
             raise PackageBuildError(f"package source is missing or escapes repository: {source_value!r}") from exc
-        source = _validate_source_tree(source, repo_root)
-        if source.is_dir():
-            try:
-                output_root.relative_to(source)
-            except ValueError:
-                pass
-            else:
-                raise PackageBuildError(
-                    f"output directory must not be inside mapped source directory {source_value!r}"
-                )
+        source = _validate_source_tree(source, repo_root, output_root)
 
         destination = _safe_destination(entry.get("destination"))
         key = (destination.as_posix() or ".").casefold()
