@@ -1,0 +1,14 @@
+{
+  "target_id": "codex-app",
+  "packages": [
+    {
+      "name": "omni-game-studio",
+      "files": [
+        {
+          "source": "marketplace/plugins/omni-game-studio",
+          "destination": "."
+        }
+      ]
+    }
+  ]
+}
