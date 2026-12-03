@@ -49,7 +49,7 @@ class WorkBuddyPackageGenerationTests(unittest.TestCase):
             stale = output / "removed-skill"
             stale.mkdir()
             (stale / "SKILL.md").write_text("stale", encoding="utf-8")
-            marker = output.parent / ".skills.workbuddy-generated.json"
+            marker = output.parent / ".out.workbuddy-generated.json"
             ownership = json.loads(marker.read_text(encoding="utf-8"))
             ownership["skills"].append("removed-skill")
             marker.write_text(json.dumps(ownership), encoding="utf-8")
@@ -138,6 +138,41 @@ class WorkBuddyPackageGenerationTests(unittest.TestCase):
             generate_skills(ROOT / "marketplace/plugins/omni-game-studio/skills", ROOT / "adapters/workbuddy/skill-metadata.json", second)
             relative = [p.relative_to(first) for p in first.rglob("*") if p.is_file()]
             self.assertEqual({p.as_posix(): (first / p).read_bytes() for p in relative}, {p.relative_to(second).as_posix(): p.read_bytes() for p in second.rglob("*") if p.is_file()})
+
+    def test_sibling_outputs_have_independent_ownership_markers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)
+            source = ROOT / "marketplace/plugins/omni-game-studio/skills"
+            metadata = ROOT / "adapters/workbuddy/skill-metadata.json"
+            first, second = parent / "first", parent / "second"
+            generate_skills(source, metadata, first)
+            first_marker = parent / ".first.workbuddy-generated.json"
+            second_marker = parent / ".second.workbuddy-generated.json"
+            self.assertTrue(first_marker.is_file())
+            self.assertFalse(second_marker.exists())
+
+            second.mkdir()
+            (second / "unowned-data").mkdir()
+            with self.assertRaises(WorkBuddyGenerationError):
+                generate_skills(source, metadata, second)
+            self.assertTrue((second / "unowned-data").is_dir())
+
+            (second / "unowned-data").rmdir()
+            generate_skills(source, metadata, second)
+            stale = first / "stale-bundle"
+            stale.mkdir()
+            generate_skills(source, metadata, second)
+            self.assertTrue(stale.is_dir())
+            self.assertTrue(first_marker.is_file())
+            self.assertTrue(second_marker.is_file())
+
+    def test_marker_directory_is_rejected_before_reading(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "skills"
+            output.mkdir()
+            (output.parent / ".skills.workbuddy-generated.json").mkdir()
+            with self.assertRaises(WorkBuddyGenerationError):
+                generate_skills(ROOT / "marketplace/plugins/omni-game-studio/skills", ROOT / "adapters/workbuddy/skill-metadata.json", output)
 
 
 if __name__ == "__main__":

@@ -14,7 +14,6 @@ class WorkBuddyGenerationError(ValueError):
     """Invalid source skill or localized WorkBuddy metadata."""
 
 
-_OUTPUT_MARKER = ".skills.workbuddy-generated.json"
 _LEGACY_OUTPUT_MARKER = ".workbuddy-generated.json"
 
 
@@ -41,10 +40,13 @@ def generate_skills(source_dir: Path, metadata_path: Path, output_dir: Path) -> 
     if output_dir.is_symlink():
         raise WorkBuddyGenerationError(f"refusing symlink output directory: {output_dir}")
     output_dir.mkdir(parents=True, exist_ok=True)
-    marker = output_dir.parent / _OUTPUT_MARKER
+    marker = output_dir.parent / f".{output_dir.name}.workbuddy-generated.json"
     legacy_marker = output_dir / _LEGACY_OUTPUT_MARKER
     managed_output = False
     marker_source = marker if marker.exists() else legacy_marker
+    for candidate in (marker, legacy_marker):
+        if candidate.is_symlink() or (candidate.exists() and not candidate.is_file()):
+            raise WorkBuddyGenerationError(f"refusing generated-output marker that is not a regular file: {candidate}")
     if marker_source.exists():
         try:
             previous = json.loads(marker_source.read_text(encoding="utf-8"))
@@ -57,7 +59,7 @@ def generate_skills(source_dir: Path, metadata_path: Path, output_dir: Path) -> 
             raise WorkBuddyGenerationError(f"invalid generated-output marker {marker_source}: {exc}") from exc
     elif any(output_dir.iterdir()):
         raise WorkBuddyGenerationError(
-            f"refusing non-empty unmarked output directory: {output_dir}; remove it or add a valid {_OUTPUT_MARKER}"
+            f"refusing non-empty unmarked output directory: {output_dir}; remove it or add a valid {marker.name}"
         )
     generated_names: set[str] = set()
     results: list[Path] = []
