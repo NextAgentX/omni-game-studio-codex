@@ -1,0 +1,12 @@
+{
+  "target_id": "dsh",
+  "packages": [
+    {
+      "name": "omni-game-studio",
+      "files": [
+        {"source": "adapters/dsh/README.md", "destination": "README.md"},
+        {"source": "marketplace/plugins/omni-game-studio/skills", "destination": ".agents/skills/omni-game-studio"}
+      ]
+    }
+  ]
+}

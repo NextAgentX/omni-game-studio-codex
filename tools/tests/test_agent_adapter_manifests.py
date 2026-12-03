@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ADAPTER = ROOT / "adapters" / "claude-code"
+DSH_ADAPTER = ROOT / "adapters" / "dsh"
 
 
 class ClaudeAdapterTests(unittest.TestCase):
@@ -34,6 +35,33 @@ class ClaudeAdapterTests(unittest.TestCase):
             with self.subTest(agent=path.name):
                 content = path.read_text(encoding="utf-8")
                 self.assertRegex(content, r"(?s)^---\nname: \".+\"\ndescription: \".+\"\n---\n")
+
+
+class DSHAdapterTests(unittest.TestCase):
+    def test_package_contract_exposes_shared_skills_and_provider_routing(self):
+        registry = json.loads((ROOT / "adapters" / "targets.json").read_text(encoding="utf-8"))
+        target = next(item for item in registry["targets"] if item["id"] == "dsh")
+        self.assertEqual(target["adapter_manifest"], "adapters/dsh/adapter.json")
+
+        manifest = json.loads((DSH_ADAPTER / "adapter.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["target_id"], "dsh")
+        files = manifest["packages"][0]["files"]
+        mappings = {entry["destination"]: entry["source"] for entry in files}
+        skill_destination = ".agents/skills/omni-game-studio"
+        self.assertEqual(mappings[skill_destination], "marketplace/plugins/omni-game-studio/skills")
+        self.assertTrue((ROOT / mappings[skill_destination]).is_dir())
+        self.assertTrue((DSH_ADAPTER / "README.md").is_file())
+        self.assertNotIn("agents", mappings)
+        self.assertFalse(any("hook" in destination.casefold() for destination in mappings))
+        self.assertFalse(any(destination.endswith((".toml", "hooks.json")) for destination in mappings))
+
+        readme = (DSH_ADAPTER / "README.md").read_text(encoding="utf-8")
+        self.assertIn("python tools/build_agent_packages.py --target dsh --out build/agent-packages", readme)
+        self.assertIn(".agents/skills/omni-game-studio", readme)
+        self.assertIn("@deepseek-ai/dsh-tool-subagent", readme)
+        self.assertIn("@deepseek-ai/dsh-subagent", readme)
+        self.assertIn("does not configure a provider", readme)
+        self.assertIn("does not install hooks", readme)
 
 
 if __name__ == "__main__":
