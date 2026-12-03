@@ -21,13 +21,13 @@ Codex App and Codex CLI currently remain `packaged` and point to the existing Co
 
 ## Packaged targets and support status
 
-The registry contains 19 rows. Every row is currently `packaged`: packages are buildable, while host installation/runtime behavior is unverified without host transcripts. `behavior-verified` requires the clean-session evidence described above. Official vendor capability claims and source URLs are maintained in [compatibility research](../docs/research/agent-platform-compatibility.md); detailed installation instructions are authoritative in [INSTALL.md](../INSTALL.md).
+The registry contains 19 rows. Eighteen are `packaged`; OpenCode is `install-verified` because a clean v2.1.0 session discovered and loaded the project skills. No target is `behavior-verified`: EV-01 passed content checks; EV-04, EV-05, and EV-07 passed; EV-02 failed expected-skill routing; EV-03 was interrupted; EV-06 and EV-08 did not return complete answers; and the corrective EV-02 preload was interrupted before its scenario was sent. Official vendor capability claims and source URLs are maintained in [compatibility research](../docs/research/agent-platform-compatibility.md); detailed installation instructions are authoritative in [INSTALL.md](../INSTALL.md). Runtime receipts are in [agent compatibility evidence](../docs/agent-compatibility/evidence/).
 
 | Target | Package | Skills | Roles / delegation | Hooks | MCP | Status and caveat |
 |---|---|---|---|---|---|---|
-| Codex App | Existing marketplace plugin | Native skills | TOML agents | Trust-controlled hooks | Shared Codex config | `packaged`; separate desktop surface |
-| Codex CLI | Existing marketplace plugin | Native skills | TOML agents | Local/trusted project | Shared Codex config | `packaged`; separate CLI surface |
-| [Claude Code](claude-code/README.md) | Native plugin | Shared skills | 25 generated Markdown agents | Not bundled | Not bundled | `packaged`; local build, not marketplace publication |
+| Codex App | Existing marketplace plugin | Native skills | TOML agents | Trust-controlled hooks | Shared Codex config | `packaged`; no separate clean-session receipt; Codex CLI is tested independently |
+| Codex CLI | Existing marketplace plugin | Native skills | TOML agents | Local/trusted project | Shared Codex config | `packaged`; executor failed during bootstrap; [receipt](../docs/agent-compatibility/evidence/codex-cli.md) |
+| [Claude Code](claude-code/README.md) | Native plugin | Shared skills | 25 generated Markdown agents | Not bundled | Not bundled | `packaged`; login required for bootstrap; [receipt](../docs/agent-compatibility/evidence/claude-code.md) |
 | [Antigravity](antigravity/README.md) | Native plugin | `skills/` | Delegate-only agents, six-tool allowlist | Not bundled | Not bundled | `packaged`; sandbox and UI route vary |
 | [Cursor](cursor/README.md) | Local plugin directory | Plugin skills | Native agents | Not bundled | Not bundled | `packaged`; marketplace route is for published entries |
 | [Devin CLI](devin-cli/README.md) | Linked local plugin | Namespaced skills | Local CLI/Desktop only | Optional, not bundled | Optional, not bundled | `packaged`; enterprise policy may disable |
@@ -36,12 +36,12 @@ The registry contains 19 rows. Every row is currently `packaged`: packages are b
 | [GitHub Copilot CLI](github-copilot-cli/README.md) | Agent Plugins 1.0 local marketplace | Plugin skills | CLI-specific agents | Not bundled | Not bundled | `packaged`; requires compatible CLI/policy |
 | [Grok Build CLI](grok-build-cli/README.md) | Trusted local marketplace plugin | Plugin skills | Plugin agents | Not bundled | Not bundled | `packaged`; install, trust, enable are separate |
 | [Kimi Code](kimi-code/README.md) | Native plugin | Namespaced skills | Plugin agents (0.31.0+) | Beta, not bundled | Optional, not bundled | `packaged`; swarm excluded |
-| [OpenCode](opencode/README.md) | Native skill/config files | `.opencode/skills` | User-configured | Not configured | User-configured | `packaged`; V1/V2 config differs |
+| [OpenCode](opencode/README.md) | Native skill/config files | `.opencode/skills` | User-configured | Not configured | User-configured | `install-verified`; clean session loaded skills; behavior unverified; [receipt](../docs/agent-compatibility/evidence/opencode.md) |
 | [Pi](pi/README.md) | Native Git package | Package skills | Optional companion tools | Compaction lifecycle extension | User-configured | `packaged`; trust required for project install |
 | [Qwen Code](qwen-code/README.md) | Native extension | Native skills | Markdown agent profiles | Not configured | Not configured | `packaged`; not portable Agent Plugins v1 |
-| [Hermes Agent](hermes-agent/README.md) | Opt-in native plugin | Namespaced read-only skills | Native subagents (not bundled) | Passive post-compaction observer | User-configured | `packaged`; review Python plugin/version |
+| [Hermes Agent](hermes-agent/README.md) | Opt-in native plugin | Namespaced read-only skills | Native subagents (not bundled) | Passive post-compaction observer | User-configured | `packaged`; auth/provider blocked bootstrap; [receipt](../docs/agent-compatibility/evidence/hermes-agent.md) |
 | [Muse Code](muse/README.md) | Claude-compatible plugin + project hook | Plugin skills | Rollout/build dependent | Approved SessionStart only | Not included | `packaged`; workspace trust/approval required |
-| [DeepSeek Harness](dsh/README.md) | Project skill directories | Shared skills | Provider configured separately | Unknown/not assessed | User-configured | `packaged`; no universal role file |
+| [DeepSeek Harness](dsh/README.md) | Project skill directories | Shared skills | Provider configured separately | Unknown/not assessed | User-configured | `packaged`; bootstrap exited without output; [receipt](../docs/agent-compatibility/evidence/dsh.md) |
 | [WorkBuddy](workbuddy/README.md) | Individual Skill bundles | Skills only | Expert/Expert Team deferred | Unknown in reviewed docs | Not required | `packaged`; each skill imported separately |
 | [TRAE IDE](trae/README.md) | Project skill/agent files | `.trae/skills` | Markdown subagents, beta setting | Not bundled | Not bundled | `packaged`; path varies by client edition |
 

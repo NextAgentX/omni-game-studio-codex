@@ -80,7 +80,7 @@ python scripts/copyright_audit.py --root copyright-out --name "星轨塔防游�
 
 #### 其他 Agent 工具
 
-注册表覆盖 19 个安装目标，包括 13 个扩展 harness、Claude Code、Codex App、Codex CLI、DSH、WorkBuddy 和 TRAE。当前全部为 **packaged**；没有 transcript 证据的宿主，其安装和运行时行为仍未验证。Codex App 与 Codex CLI 是独立目标。安装、升级和卸载步骤见 [INSTALL.md](INSTALL.md)，支持状态见[适配器矩阵](adapters/README.md)，官方能力边界见[兼容性研究](docs/research/agent-platform-compatibility.md)。WorkBuddy 仅提供 Skills；Expert Team 暂缓。
+注册表覆盖 19 个安装目标，包括 13 个扩展 harness、Claude Code、Codex App、Codex CLI、DSH、WorkBuddy 和 TRAE。其中 18 个为 **packaged**；OpenCode 在干净会话中发现了技能，状态为 **install-verified**。目前没有目标达到 behavior-verified。Codex App 与 Codex CLI 是独立目标。安装、升级和卸载步骤见 [INSTALL.md](INSTALL.md)，支持状态见[适配器矩阵](adapters/README.md)，官方能力边界见[兼容性研究](docs/research/agent-platform-compatibility.md)。WorkBuddy 仅提供 Skills；Expert Team 暂缓。
 
 #### 在游戏项目中使用
 

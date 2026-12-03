@@ -100,7 +100,7 @@ Follow [INSTALL.md](INSTALL.md) to install `omni-game-studio` directly from the 
 
 #### Other agent tools
 
-The registry covers 19 install targets, including the 13 expanded harnesses, Claude Code, Codex App, Codex CLI, DSH, WorkBuddy, and TRAE. All are currently **packaged**; host installation and runtime behavior remain unverified without transcripts. Codex App and Codex CLI remain separate targets. See [INSTALL.md](INSTALL.md) for install/update/removal, [the adapter matrix](adapters/README.md) for support status, and [compatibility research](docs/research/agent-platform-compatibility.md) for official capability boundaries. WorkBuddy ships Skills only; Expert Team is deferred.
+The registry covers 19 install targets, including the 13 expanded harnesses, Claude Code, Codex App, Codex CLI, DSH, WorkBuddy, and TRAE. Eighteen are **packaged**; OpenCode is **install-verified** because a clean session discovered its skills. No target is behavior-verified yet. Codex App and Codex CLI remain separate targets. See [INSTALL.md](INSTALL.md) for install/update/removal, [the adapter matrix](adapters/README.md) for support status, and [compatibility research](docs/research/agent-platform-compatibility.md) for official capability boundaries. WorkBuddy ships Skills only; Expert Team is deferred.
 
 #### Use it in a game project
 

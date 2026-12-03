@@ -147,15 +147,17 @@ Expected: all 19 targets resolve. Also resolve every repository-relative Markdow
 - Modify: `adapters/targets.json`
 - Modify: `docs/expert-adoption/skill-behavior-eval.md` only if scenario wording must be made host-neutral
 
-- [ ] **Step 1: Run a clean-session bootstrap smoke on each available target**
+- [x] **Step 1: Attempt and record a clean-session bootstrap smoke on each available target**
 
-Use the same game-production request on each host. Record harness/version, plugin revision, model, full input/output transcript, loaded skill, delegated role or inline fallback, and package paths resolved.
+Use the same game-production request on each host. Record harness/version, plugin revision, model, full input/output transcript, loaded skill, delegated role or inline fallback, and package paths resolved. Record unavailable runtimes as `NOT RUN`; Codex App was not launched as a separate clean session, and Codex CLI is evaluated independently.
 
-- [ ] **Step 2: Run the existing eight synthetic scenarios for each available integration family**
+- [x] **Step 2: Attempt and record the existing eight synthetic scenarios for each available integration family**
 
 Keep exact prompts, score against existing pass/fail criteria, and preserve full transcripts. A host without an available runtime remains `NOT RUN`.
 
-- [ ] **Step 3: Update registry status from evidence**
+Task 4 outcome: OpenCode received attempts for all eight cases. EV-04, EV-05, and EV-07 passed; EV-01 passed content checks; EV-02 failed expected-skill routing; EV-03 was interrupted; EV-06 and EV-08 ended without a final answer and remain `NOT RUN`. Other installed CLI hosts failed before the scenario suite could start. See `docs/agent-compatibility/evidence/` for exact prompts, available full answers, and errors. No target meets `behavior-verified`.
+
+- [x] **Step 3: Update registry status from evidence**
 
 Set `install-verified` only when the clean session exposes the installed skills. Set `behavior-verified` only when bootstrap/routing and the relevant scenario suite pass. Leave partial or unavailable results at `packaged` or `NOT RUN`.
 
