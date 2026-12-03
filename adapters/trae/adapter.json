@@ -1,0 +1,13 @@
+{
+  "target_id": "trae",
+  "packages": [
+    {
+      "name": "omni-game-studio",
+      "files": [
+        {"source": "adapters/trae/README.md", "destination": "README.md"},
+        {"source": "adapters/trae/agents", "destination": ".trae/agents"},
+        {"source": "marketplace/plugins/omni-game-studio/skills", "destination": ".trae/skills"}
+      ]
+    }
+  ]
+}

@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ADAPTER = ROOT / "adapters" / "claude-code"
 DSH_ADAPTER = ROOT / "adapters" / "dsh"
+TRAE_ADAPTER = ROOT / "adapters" / "trae"
 
 
 class ClaudeAdapterTests(unittest.TestCase):
@@ -66,10 +67,6 @@ class DSHAdapterTests(unittest.TestCase):
         self.assertIn("does not install hooks", readme)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class WorkBuddyAdapterTests(unittest.TestCase):
     def test_skill_only_manifest_is_registered_and_experts_are_deferred(self):
         registry = json.loads((ROOT / "adapters/targets.json").read_text(encoding="utf-8"))
@@ -84,3 +81,45 @@ class WorkBuddyAdapterTests(unittest.TestCase):
         self.assertIn("AgentTool", readme)
         self.assertIn("deferred", readme[readme.index("including"):].casefold())
         self.assertNotIn("MCP server is required", readme)
+
+
+class TRAEAdapterTests(unittest.TestCase):
+    def test_paths_and_package_manifest_match_documented_layout(self):
+        registry = json.loads((ROOT / "adapters/targets.json").read_text(encoding="utf-8"))
+        target = next(item for item in registry["targets"] if item["id"] == "trae")
+        self.assertEqual(target["adapter_manifest"], "adapters/trae/adapter.json")
+        self.assertEqual(target["status"], "packaged")
+        manifest = json.loads((TRAE_ADAPTER / "adapter.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["target_id"], "trae")
+        mappings = {item["destination"]: item["source"] for item in manifest["packages"][0]["files"]}
+        self.assertEqual(mappings[".trae/skills"], "marketplace/plugins/omni-game-studio/skills")
+        self.assertEqual(mappings[".trae/agents"], "adapters/trae/agents")
+        self.assertTrue((TRAE_ADAPTER / "README.md").is_file())
+        self.assertNotIn(".trae/mcp.json", mappings)
+        self.assertFalse((TRAE_ADAPTER / "hooks.json").exists())
+
+    def test_generated_roles_preserve_toml_metadata_and_instruction_body(self):
+        agents = list((TRAE_ADAPTER / "agents").glob("*.md"))
+        sources = {path.stem: tomllib.loads(path.read_text(encoding="utf-8")) for path in (ROOT / "subagents").glob("*.toml")}
+        self.assertEqual(len(agents), 25)
+        self.assertEqual({path.stem for path in agents}, set(sources))
+        for path in agents:
+            with self.subTest(agent=path.name):
+                content = path.read_text(encoding="utf-8")
+                role = sources[path.stem]
+                self.assertIn(f'name: {json.dumps(role["name"], ensure_ascii=False)}', content)
+                self.assertIn(f'description: {json.dumps(role["description"], ensure_ascii=False)}', content)
+                self.assertEqual(content.split("---\n", 2)[2], role["developer_instructions"])
+
+    def test_readme_documents_install_surfaces_beta_and_omitted_capabilities(self):
+        readme = (TRAE_ADAPTER / "README.md").read_text(encoding="utf-8")
+        for required in (".trae/skills", "~/.trae/skills", ".trae-cn/agents", "Subagents Directory", "beta", ".trae/mcp.json", "hooks.json", "payload", "runtime verification"):
+            self.assertIn(required.casefold(), readme.casefold())
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+if __name__ == "__main__":
+    unittest.main()

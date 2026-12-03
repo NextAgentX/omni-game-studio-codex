@@ -31,7 +31,9 @@ def render_role(source: Path) -> tuple[str, str]:
     return name, document
 
 
-def generate_roles(source_dir: Path, output_dir: Path) -> list[Path]:
+def generate_roles(source_dir: Path, output_dir: Path, host: str = "claude-code") -> list[Path]:
+    if host not in {"claude-code", "trae"}:
+        raise RoleGenerationError(f"unsupported role host: {host}")
     roles = [render_role(source) for source in sorted(source_dir.glob("*.toml"), key=lambda path: path.name)]
     if not roles:
         raise RoleGenerationError(f"no TOML role sources found in {source_dir}")
@@ -58,9 +60,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-dir", type=Path, default=Path(__file__).resolve().parents[1] / "subagents")
     parser.add_argument("--out-dir", type=Path, default=Path(__file__).resolve().parents[1] / "adapters" / "claude-code" / "agents")
+    parser.add_argument("--host", choices=("claude-code", "trae"), default="claude-code")
     args = parser.parse_args(argv)
     try:
-        outputs = generate_roles(args.source_dir, args.out_dir)
+        outputs = generate_roles(args.source_dir, args.out_dir, args.host)
     except RoleGenerationError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
