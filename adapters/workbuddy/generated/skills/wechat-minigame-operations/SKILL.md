@@ -2,6 +2,7 @@
 name: "wechat-minigame-operations"
 display_name: "微信小游戏运营"
 display_name_en: "Wechat Minigame Operations"
+description: "Plan and review WeChat mini-game platform operations covering discovery, sharing entry paths, review readiness, staged releases, and version analytics. Use for a WeChat mini-game launch, rejected submission, sharing-loop diagnosis, release planning, or post-release operations using authorized console data."
 description_zh: "微信小游戏运营相关的游戏开发与制作指导。"
 description_en: "Plan and review WeChat mini-game platform operations covering discovery, sharing entry paths, review readiness, staged releases, and version analytics. Use for a WeChat mini-game launch, rejected submission, sharing-loop diagnosis, release planning, or post-release operations using authorized console data."
 version: "1.0.0"

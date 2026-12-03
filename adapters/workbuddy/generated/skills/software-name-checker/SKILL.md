@@ -2,6 +2,7 @@
 name: "software-name-checker"
 display_name: "软件名称查重"
 display_name_en: "Software Name Checker"
+description: "Use when 需要在软著申报 Phase 0.5 锁定软件全称前做名称查重与商标冲突预检，或用户询问名字能否直用、是否重名、要不要改名；离线跑 13 项命名规则与独创性评分，给出可以直用 / 建议微调 / 必须改名三档结论与备选名，只查名称不改名字、不顺手做材料。"
 description_zh: "对软件名称进行查重、规则审查和商标冲突预检。"
 description_en: "Use when 需要在软著申报 Phase 0.5 锁定软件全称前做名称查重与商标冲突预检，或用户询问名字能否直用、是否重名、要不要改名；离线跑 13 项命名规则与独创性评分，给出可以直用 / 建议微调 / 必须改名三档结论与备选名，只查名称不改名字、不顺手做材料。"
 version: "1.0.0"

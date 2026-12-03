@@ -2,6 +2,7 @@
 name: "game-audio-design"
 display_name: "游戏音频设计"
 display_name_en: "Game Audio Design"
+description: "Design game music and sound effects, build interactive audio event maps, set audio compression and memory budgets, and handle cross-platform audio quirks. Use when planning game audio, mapping sound effects to gameplay events, shrinking audio package size, or debugging audio not playing on mobile, mini game or Web targets."
 description_zh: "游戏音频设计相关的游戏开发与制作指导。"
 description_en: "Design game music and sound effects, build interactive audio event maps, set audio compression and memory budgets, and handle cross-platform audio quirks. Use when planning game audio, mapping sound effects to gameplay events, shrinking audio package size, or debugging audio not playing on mobile, mini game or Web targets."
 version: "1.0.0"

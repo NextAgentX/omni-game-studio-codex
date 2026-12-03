@@ -2,6 +2,7 @@
 name: "game-production-pipeline"
 display_name: "游戏制作全流程"
 display_name_en: "Game Production Pipeline"
+description: "Run an end-to-end game production pipeline with hard stage gates — idea to brief, GDD, tech plan, art and audio specs, placeholder assets, a compilable project from templates, online backend and telemetry checks, accessibility verification, build validation, and release plan. Use when the user wants the whole flow from an idea to a shippable build, not just one document."
 description_zh: "按阶段门推进游戏从创意、设计、实现、验证到发行的制作流程。"
 description_en: "Run an end-to-end game production pipeline with hard stage gates — idea to brief, GDD, tech plan, art and audio specs, placeholder assets, a compilable project from templates, online backend and telemetry checks, accessibility verification, build validation, and release plan. Use when the user wants the whole flow from an idea to a shippable build, not just one document."
 version: "1.0.0"

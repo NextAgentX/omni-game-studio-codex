@@ -2,6 +2,7 @@
 name: "game-online-backend"
 display_name: "游戏在线后端"
 display_name_en: "Game Online Backend"
+description: "Design and verify trusted online game services for accounts, saves, inventories, purchases, leaderboards, configuration, and operations. Use when a game needs a backend, server-authoritative state, durable transactions, recovery, or version-compatible online services."
 description_zh: "游戏在线后端相关的游戏开发与制作指导。"
 description_en: "Design and verify trusted online game services for accounts, saves, inventories, purchases, leaderboards, configuration, and operations. Use when a game needs a backend, server-authoritative state, durable transactions, recovery, or version-compatible online services."
 version: "1.0.0"

@@ -2,6 +2,7 @@
 name: "game-account-security"
 display_name: "游戏账号安全"
 display_name_en: "Game Account Security"
+description: "Threat-model and verify game account protection, server-authoritative integrity, anti-abuse controls, evidence handling, and appeals. Use for login/session risk, save or currency tampering, replay and automation abuse, reward fraud, moderation escalation, or designing prevention, detection, and response."
 description_zh: "游戏账号安全相关的游戏开发与制作指导。"
 description_en: "Threat-model and verify game account protection, server-authoritative integrity, anti-abuse controls, evidence handling, and appeals. Use for login/session risk, save or currency tampering, replay and automation abuse, reward fraud, moderation escalation, or designing prevention, detection, and response."
 version: "1.0.0"

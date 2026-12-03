@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.generate_workbuddy_packages import generate_skills
+from tools.generate_workbuddy_packages import WorkBuddyGenerationError, generate_skills
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,16 +23,102 @@ class WorkBuddyPackageGenerationTests(unittest.TestCase):
             for target in generated:
                 source = ROOT / "marketplace/plugins/omni-game-studio/skills" / target.parent.name / "SKILL.md"
                 original = source.read_text(encoding="utf-8")
+                canonical_description = re.search(r"(?m)^description: (.+)$", original).group(1)
                 body = re.fullmatch(r"---\n.*?\n---\n?(.*)", original, re.DOTALL).group(1)
                 rendered = target.read_text(encoding="utf-8")
                 self.assertEqual(target.relative_to(output).as_posix(), f"{target.parent.name}/SKILL.md")
                 self.assertIn('display_name: "', rendered)
                 self.assertIn('display_name_en: "', rendered)
+                rendered_description = re.search(r"(?m)^description: (.+)$", rendered).group(1)
+                self.assertEqual(json.loads(rendered_description), canonical_description)
                 self.assertIn('description_zh: "', rendered)
                 self.assertIn('description_en: "', rendered)
                 self.assertIn('version: "', rendered)
                 self.assertIn('author: "AgentX"', rendered)
                 self.assertEqual(re.fullmatch(r"---\n.*?\n---\n?(.*)", rendered, re.DOTALL).group(1), body)
+
+    def test_generation_replaces_previously_managed_skill_tree_and_refuses_unmarked_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "out"
+            output.mkdir()
+            (output / "unrelated.txt").write_text("preserve", encoding="utf-8")
+            with self.assertRaises(WorkBuddyGenerationError):
+                generate_skills(ROOT / "marketplace/plugins/omni-game-studio/skills", ROOT / "adapters/workbuddy/skill-metadata.json", output)
+            (output / "unrelated.txt").unlink()
+            generate_skills(ROOT / "marketplace/plugins/omni-game-studio/skills", ROOT / "adapters/workbuddy/skill-metadata.json", output)
+            stale = output / "removed-skill"
+            stale.mkdir()
+            (stale / "SKILL.md").write_text("stale", encoding="utf-8")
+            marker = output.parent / ".skills.workbuddy-generated.json"
+            ownership = json.loads(marker.read_text(encoding="utf-8"))
+            ownership["skills"].append("removed-skill")
+            marker.write_text(json.dumps(ownership), encoding="utf-8")
+            # Also add an obsolete resource to a currently generated skill.
+            resource = output / "cocos-engineering" / "scripts" / "stale.py"
+            resource.parent.mkdir(parents=True)
+            resource.write_text("stale", encoding="utf-8")
+            generate_skills(ROOT / "marketplace/plugins/omni-game-studio/skills", ROOT / "adapters/workbuddy/skill-metadata.json", output)
+            self.assertFalse(stale.exists())
+            self.assertFalse(resource.exists())
+            self.assertTrue((output / "cocos-engineering/SKILL.md").is_file())
+
+    def test_changed_sources_metadata_remove_stale_bundle_and_resources_without_touching_outside(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "plugin" / "skills"
+            output = root / "generated" / "skills"
+            outside = root / "outside.txt"
+            outside.write_text("keep", encoding="utf-8")
+            (source / "old-skill").mkdir(parents=True)
+            (source / "old-skill/SKILL.md").write_text(
+                '---\nname: old-skill\ndescription: Old purpose\n---\nUse templates/old.txt\n\nOld body.\n', encoding="utf-8")
+            (source / "retained-skill").mkdir()
+            (source / "retained-skill/SKILL.md").write_text(
+                '---\nname: retained-skill\ndescription: Before update\n---\nUse templates/obsolete.txt\n\nBefore body.\n', encoding="utf-8")
+            (root / "plugin/templates").mkdir()
+            (root / "plugin/templates/old.txt").write_text("old resource", encoding="utf-8")
+            (root / "plugin/templates/obsolete.txt").write_text("obsolete resource", encoding="utf-8")
+            metadata = root / "metadata.json"
+            old_meta = {"display_name":"旧技能","display_name_en":"Old Skill","description_zh":"旧用途","description_en":"Old purpose","version":"1.0.0","author":"AgentX"}
+            retained_meta = {"display_name":"保留技能","display_name_en":"Retained Skill","description_zh":"更新前","description_en":"Before update","version":"1.0.0","author":"AgentX"}
+            metadata.write_text(json.dumps({"old-skill":old_meta,"retained-skill":retained_meta}, ensure_ascii=False), encoding="utf-8")
+            generate_skills(source, metadata, output)
+            self.assertTrue((output / "old-skill/templates/old.txt").is_file())
+            self.assertTrue((output / "retained-skill/templates/obsolete.txt").is_file())
+
+            (source / "old-skill/SKILL.md").unlink()
+            (source / "old-skill").rmdir()
+            (source / "retained-skill/SKILL.md").write_text(
+                '---\nname: retained-skill\ndescription: Updated canonical trigger\n---\nUpdated canonical body.\n', encoding="utf-8")
+            (source / "new-skill").mkdir()
+            (source / "new-skill/SKILL.md").write_text(
+                '---\nname: new-skill\ndescription: Updated canonical trigger\n---\nNew canonical body.\n', encoding="utf-8")
+            new_meta = {"display_name":"新技能","display_name_en":"New Skill","description_zh":"新用途","description_en":"Updated canonical trigger","version":"2.0.0","author":"AgentX"}
+            retained_updated = {"display_name":"保留技能","display_name_en":"Retained Skill","description_zh":"更新后","description_en":"Updated canonical trigger","version":"2.0.0","author":"AgentX"}
+            metadata.write_text(json.dumps({"new-skill":new_meta,"retained-skill":retained_updated}, ensure_ascii=False), encoding="utf-8")
+            generate_skills(source, metadata, output)
+
+            self.assertFalse((output / "old-skill").exists())
+            self.assertFalse((output / "retained-skill/templates/obsolete.txt").exists())
+            self.assertFalse((output / "new-skill/templates/old.txt").exists())
+            rendered = (output / "new-skill/SKILL.md").read_text(encoding="utf-8")
+            self.assertIn('description: "Updated canonical trigger"\n', rendered)
+            self.assertTrue(rendered.endswith("New canonical body.\n"))
+            retained = (output / "retained-skill/SKILL.md").read_text(encoding="utf-8")
+            self.assertTrue(retained.endswith("Updated canonical body.\n"))
+            self.assertEqual(outside.read_text(encoding="utf-8"), "keep")
+
+    def test_committed_generated_tree_matches_fresh_generation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fresh = Path(tmp) / "skills"
+            generate_skills(ROOT / "marketplace/plugins/omni-game-studio/skills", ROOT / "adapters/workbuddy/skill-metadata.json", fresh)
+            committed = ROOT / "adapters/workbuddy/generated/skills"
+            snapshot = lambda base: {p.relative_to(base).as_posix(): p.read_bytes() for p in base.rglob("*") if p.is_file()}
+            self.assertEqual(snapshot(committed), snapshot(fresh))
+            self.assertTrue(all(path.is_dir() for path in committed.iterdir()))
+            self.assertTrue(all(path.is_dir() for path in fresh.iterdir()))
+            self.assertFalse(any(path.name.startswith(".") for path in committed.iterdir()))
+            self.assertFalse(any(path.name.startswith(".") for path in fresh.iterdir()))
 
     def test_manifest_and_registry_defer_experts_and_have_no_mcp_dependency(self):
         manifest = json.loads((ROOT / "adapters/workbuddy/adapter.json").read_text(encoding="utf-8"))

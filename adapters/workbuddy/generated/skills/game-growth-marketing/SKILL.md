@@ -2,6 +2,7 @@
 name: "game-growth-marketing"
 display_name: "游戏增长营销"
 display_name_en: "Game Growth Marketing"
+description: "Diagnose game user acquisition funnels and improve app-store listing discoverability and conversion through evidence-led hypotheses and experiments. Use for UA creative/channel diagnosis, store metadata, keyword research, product-page experiments, or localized store assets; actual console data and platform access must be supplied by the project."
 description_zh: "游戏增长营销相关的游戏开发与制作指导。"
 description_en: "Diagnose game user acquisition funnels and improve app-store listing discoverability and conversion through evidence-led hypotheses and experiments. Use for UA creative/channel diagnosis, store metadata, keyword research, product-page experiments, or localized store assets; actual console data and platform access must be supplied by the project."
 version: "1.0.0"

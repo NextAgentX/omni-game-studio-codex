@@ -2,6 +2,7 @@
 name: "game-qa-testing"
 display_name: "游戏测试与质量保障"
 display_name_en: "Game Qa Testing"
+description: "Build game test strategy and cases, real-device compatibility matrices, early gameplay playtest evidence, performance and stability acceptance criteria, regression suites, and release go/no-go judgments. Use when planning how to test a game, covering device compatibility, verifying performance targets, or deciding whether a build is shippable."
 description_zh: "游戏测试与质量保障相关的游戏开发与制作指导。"
 description_en: "Build game test strategy and cases, real-device compatibility matrices, early gameplay playtest evidence, performance and stability acceptance criteria, regression suites, and release go/no-go judgments. Use when planning how to test a game, covering device compatibility, verifying performance targets, or deciding whether a build is shippable."
 version: "1.0.0"

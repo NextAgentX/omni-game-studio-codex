@@ -2,6 +2,7 @@
 name: "godot-engineering"
 display_name: "Godot 游戏开发"
 display_name_en: "Godot Engineering"
+description: "Engineer games in Godot 4 — inspect and extend projects, structure scenes and resources, implement gameplay, profile performance, and configure exports. Use when the project uses Godot."
 description_zh: "Godot 游戏开发相关的游戏开发与制作指导。"
 description_en: "Engineer games in Godot 4 — inspect and extend projects, structure scenes and resources, implement gameplay, profile performance, and configure exports. Use when the project uses Godot."
 version: "1.0.0"

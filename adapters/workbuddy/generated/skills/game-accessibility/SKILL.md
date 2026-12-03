@@ -2,6 +2,7 @@
 name: "game-accessibility"
 display_name: "游戏无障碍设计"
 display_name_en: "Game Accessibility"
+description: "Design and verify game accessibility for visual, auditory, motor, cognitive, and input needs across target platforms. Use when adding accessible options, reviewing UI and core gameplay paths, planning assistive-input support, or assessing subtitles, contrast, motion, flashing, remapping, and play testing."
 description_zh: "游戏无障碍设计相关的游戏开发与制作指导。"
 description_en: "Design and verify game accessibility for visual, auditory, motor, cognitive, and input needs across target platforms. Use when adding accessible options, reviewing UI and core gameplay paths, planning assistive-input support, or assessing subtitles, contrast, motion, flashing, remapping, and play testing."
 version: "1.0.0"

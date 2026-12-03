@@ -2,6 +2,7 @@
 name: "game-art-production"
 display_name: "游戏美术制作"
 display_name_en: "Game Art Production"
+description: "Produce release-grade 2D game art with AI image generation plus post-processing — style bible, per-asset prompts, consistency control, background keying, spec-compliant resizing, nine-slice validation and final asset gate. Use when the user needs real shippable art instead of placeholder rectangles."
 description_zh: "游戏美术制作相关的游戏开发与制作指导。"
 description_en: "Produce release-grade 2D game art with AI image generation plus post-processing — style bible, per-asset prompts, consistency control, background keying, spec-compliant resizing, nine-slice validation and final asset gate. Use when the user needs real shippable art instead of placeholder rectangles."
 version: "1.0.0"

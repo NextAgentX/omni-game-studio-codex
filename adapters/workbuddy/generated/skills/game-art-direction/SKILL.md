@@ -2,6 +2,7 @@
 name: "game-art-direction"
 display_name: "游戏美术方向"
 display_name_en: "Game Art Direction"
+description: "Define game visual style, UI/UX visual systems, asset specs and atlas strategy, shader and VFX direction, and per-tier quality scaling. Use when deciding art style, designing game UI, specifying texture and asset budgets, or planning low-end device downgrades."
 description_zh: "游戏美术方向相关的游戏开发与制作指导。"
 description_en: "Define game visual style, UI/UX visual systems, asset specs and atlas strategy, shader and VFX direction, and per-tier quality scaling. Use when deciding art style, designing game UI, specifying texture and asset budgets, or planning low-end device downgrades."
 version: "1.0.0"

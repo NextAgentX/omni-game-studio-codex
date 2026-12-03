@@ -2,6 +2,7 @@
 name: "game-animation-production"
 display_name: "游戏动画制作"
 display_name_en: "Game Animation Production"
+description: "Create or integrate game animation and VFX from AI-generated sprite sheets, image sequences, or available video-generation tools; validate frames, timing, and engine integration. Use when a game needs character, UI or VFX animation, when turning a sprite sheet or GIF into engine frames, or when animation timing and frame consistency look wrong."
 description_zh: "游戏动画制作相关的游戏开发与制作指导。"
 description_en: "Create or integrate game animation and VFX from AI-generated sprite sheets, image sequences, or available video-generation tools; validate frames, timing, and engine integration. Use when a game needs character, UI or VFX animation, when turning a sprite sheet or GIF into engine frames, or when animation timing and frame consistency look wrong."
 version: "1.0.0"

@@ -2,6 +2,7 @@
 name: "game-networking-design"
 display_name: "游戏联网设计"
 display_name_en: "Game Networking Design"
+description: "Design and review multiplayer game architecture, authority, synchronized state, session lifecycle, latency behavior, abuse boundaries, and network acceptance criteria across engines. Use when a game needs online co-op, competitive multiplayer, matchmaking, reconnect, or networked state; verify every engine API against the project's exact version."
 description_zh: "游戏联网设计相关的游戏开发与制作指导。"
 description_en: "Design and review multiplayer game architecture, authority, synchronized state, session lifecycle, latency behavior, abuse boundaries, and network acceptance criteria across engines. Use when a game needs online co-op, competitive multiplayer, matchmaking, reconnect, or networked state; verify every engine API against the project's exact version."
 version: "1.0.0"

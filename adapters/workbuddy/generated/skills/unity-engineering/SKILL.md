@@ -2,6 +2,7 @@
 name: "unity-engineering"
 display_name: "Unity 游戏开发"
 display_name_en: "Unity Engineering"
+description: "Engineer games in Unity — inspect and extend projects, design architecture, implement gameplay and tools, profile performance, reduce package size, and configure platform builds. Use when the project uses Unity."
 description_zh: "Unity 游戏开发相关的游戏开发与制作指导。"
 description_en: "Engineer games in Unity — inspect and extend projects, design architecture, implement gameplay and tools, profile performance, reduce package size, and configure platform builds. Use when the project uses Unity."
 version: "1.0.0"

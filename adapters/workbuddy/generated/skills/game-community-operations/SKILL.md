@@ -2,6 +2,7 @@
 name: "game-community-operations"
 display_name: "游戏社区运营"
 display_name_en: "Game Community Operations"
+description: "Use when a game team is establishing or improving a player community, creator program, UGC activity, moderation policy, crisis escalation, or a feedback loop from players to the product team."
 description_zh: "游戏社区运营相关的游戏开发与制作指导。"
 description_en: "Use when a game team is establishing or improving a player community, creator program, UGC activity, moderation policy, crisis escalation, or a feedback loop from players to the product team."
 version: "1.0.0"

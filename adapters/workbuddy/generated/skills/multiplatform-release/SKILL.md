@@ -2,6 +2,7 @@
 name: "multiplatform-release"
 display_name: "多平台发行参考"
 display_name_en: "Multiplatform Release"
+description: "Reference library for multiplatform game engineering — Cocos/Unity/Godot capability matrix, standalone browser-native Three.js Web guidance, platform package and compliance constraints, per-platform release checklists, and project structure conventions. Use whenever you need concrete platform limits, engine support status, release checklists or project layout guidance."
 description_zh: "查询游戏引擎、多平台能力、发布约束与发行清单。"
 description_en: "Reference library for multiplatform game engineering — Cocos/Unity/Godot capability matrix, standalone browser-native Three.js Web guidance, platform package and compliance constraints, per-platform release checklists, and project structure conventions. Use whenever you need concrete platform limits, engine support status, release checklists or project layout guidance."
 version: "1.0.0"

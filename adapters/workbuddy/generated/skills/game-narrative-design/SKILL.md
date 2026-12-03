@@ -2,6 +2,7 @@
 name: "game-narrative-design"
 display_name: "游戏叙事设计"
 display_name_en: "Game Narrative Design"
+description: "Design core gameplay loops, systems, level pacing, narrative structure and retention hypotheses for a game. Use when writing a GDD, evaluating a gameplay idea, designing levels, or structuring story and worldbuilding. Route detailed economy ledgers to game-economy-design and post-release metrics to game-data-analysis."
 description_zh: "游戏叙事设计相关的游戏开发与制作指导。"
 description_en: "Design core gameplay loops, systems, level pacing, narrative structure and retention hypotheses for a game. Use when writing a GDD, evaluating a gameplay idea, designing levels, or structuring story and worldbuilding. Route detailed economy ledgers to game-economy-design and post-release metrics to game-data-analysis."
 version: "1.0.0"

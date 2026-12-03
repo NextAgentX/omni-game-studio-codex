@@ -2,6 +2,7 @@
 name: "copyright-risk-audit"
 display_name: "软著风险审查"
 display_name_en: "Copyright Risk Audit"
+description: "Use when 需要在软著申报 Phase 2 做提交前风险体检，或用户问这批材料能不能交、还差什么、有没有踩代理坑；按 12 项风险逐条红黄绿分级并给具体规避动作，输出能交 / 不能交 / 补什么再交的明确结论与提交前自评表，红线高危项原文单列交主理人汇编。"
 description_zh: "按风险项审查软件著作权申报材料并给出整改建议。"
 description_en: "Use when 需要在软著申报 Phase 2 做提交前风险体检，或用户问这批材料能不能交、还差什么、有没有踩代理坑；按 12 项风险逐条红黄绿分级并给具体规避动作，输出能交 / 不能交 / 补什么再交的明确结论与提交前自评表，红线高危项原文单列交主理人汇编。"
 version: "1.0.0"

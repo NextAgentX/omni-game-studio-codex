@@ -2,6 +2,7 @@
 name: "copyright-filing"
 display_name: "软件著作权申报"
 display_name_en: "Copyright Filing"
+description: "Orchestrate China software copyright (软件著作权 / 软著) registration for a game project — lock the software name, generate compliant source-code and manual documents, run risk audit and beginner guidance in parallel, and assemble a submission-ready package. Use when 用户要申请软著、准备申报材料、查名称能否用、第一次办需要照着做的指导，或游戏做完要确权、上架前补资质时。"
 description_zh: "统筹中国游戏软件著作权登记流程，涵盖名称、材料、风险审查与申报指导。"
 description_en: "Orchestrate China software copyright (软件著作权 / 软著) registration for a game project — lock the software name, generate compliant source-code and manual documents, run risk audit and beginner guidance in parallel, and assemble a submission-ready package. Use when 用户要申请软著、准备申报材料、查名称能否用、第一次办需要照着做的指导，或游戏做完要确权、上架前补资质时。"
 version: "1.0.0"

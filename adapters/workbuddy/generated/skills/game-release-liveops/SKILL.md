@@ -2,6 +2,7 @@
 name: "game-release-liveops"
 display_name: "游戏发行与运营"
 display_name_en: "Game Release Liveops"
+description: "\"Plan and execute multiplatform game release — WeChat and Douyin mini games, Android, iOS, HarmonyOS, Windows, Web and Linux: package limits, required qualifications, review pitfalls, store listings, launch schedules and live operations. Use when preparing to ship, fixing a rejected submission, or planning platform rollout order.\""
 description_zh: "游戏发行与运营相关的游戏开发与制作指导。"
 description_en: "\"Plan and execute multiplatform game release — WeChat and Douyin mini games, Android, iOS, HarmonyOS, Windows, Web and Linux: package limits, required qualifications, review pitfalls, store listings, launch schedules and live operations. Use when preparing to ship, fixing a rejected submission, or planning platform rollout order.\""
 version: "1.0.0"

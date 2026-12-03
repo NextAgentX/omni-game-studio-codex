@@ -4,7 +4,8 @@ This adapter builds WorkBuddy Skill bundles from the canonical skill bodies in
 `marketplace/plugins/omni-game-studio/skills`. Each bundle has the ZIP-ready
 layout `skills/<skill-name>/SKILL.md` and includes a referenced shared resource
 only when that skill links to it. The generator preserves the body after
-canonical frontmatter exactly.
+canonical frontmatter exactly and writes the canonical English `description`
+plus WorkBuddy's localized description fields.
 
 ## Build
 
@@ -19,6 +20,11 @@ The output root must be new and empty for the package build. The result under
 `workbuddy/omni-game-studio-skills/skills/` is ready to zip or import as Skill
 content. Local generation prepares the files; marketplace upload and review
 remain a separate user-controlled step.
+
+The generator owns only direct bundle directories in
+`adapters/workbuddy/generated/skills/`. On rerun it replaces those bundles,
+removing obsolete skills and resources. It refuses an unmarked non-empty output
+directory and never removes paths outside the configured output directory.
 
 ## Scope
 

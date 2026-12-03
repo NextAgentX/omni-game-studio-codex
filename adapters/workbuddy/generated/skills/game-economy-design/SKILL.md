@@ -2,6 +2,7 @@
 name: "game-economy-design"
 display_name: "游戏经济设计"
 display_name_en: "Game Economy Design"
+description: "Design and balance game economies, progression costs, currencies, rewards, sinks, transfers, and reproducible numeric tables. Use when building or reviewing an economy model, progression curve, reward schedule, or balance handoff; use game-data-analysis for live telemetry and post-release diagnosis."
 description_zh: "游戏经济设计相关的游戏开发与制作指导。"
 description_en: "Design and balance game economies, progression costs, currencies, rewards, sinks, transfers, and reproducible numeric tables. Use when building or reviewing an economy model, progression curve, reward schedule, or balance handoff; use game-data-analysis for live telemetry and post-release diagnosis."
 version: "1.0.0"

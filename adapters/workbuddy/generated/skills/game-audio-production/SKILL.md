@@ -2,6 +2,7 @@
 name: "game-audio-production"
 display_name: "游戏音频制作"
 display_name_en: "Game Audio Production"
+description: "Generate and integrate game sound effects and music using available AI audio tools or the bundled ElevenLabs adapter; validate loops, formats, provenance, and engine playback. Use when a game needs real sound effects or BGM, when AI audio must be produced and registered, or when audio does not play on a target platform."
 description_zh: "游戏音频制作相关的游戏开发与制作指导。"
 description_en: "Generate and integrate game sound effects and music using available AI audio tools or the bundled ElevenLabs adapter; validate loops, formats, provenance, and engine playback. Use when a game needs real sound effects or BGM, when AI audio must be produced and registered, or when audio does not play on a target platform."
 version: "1.0.0"

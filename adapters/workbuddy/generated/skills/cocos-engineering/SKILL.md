@@ -2,6 +2,7 @@
 name: "cocos-engineering"
 display_name: "Cocos 游戏开发"
 display_name_en: "Cocos Engineering"
+description: "Cocos Creator 3.x engineering — project architecture, TypeScript layering, rendering and performance optimization, package size and subpackaging, mini game and native build pipelines, hot update, SDK bridging. Use for any Cocos Creator code, performance, package size or build target question."
 description_zh: "Cocos 游戏开发相关的游戏开发与制作指导。"
 description_en: "Cocos Creator 3.x engineering — project architecture, TypeScript layering, rendering and performance optimization, package size and subpackaging, mini game and native build pipelines, hot update, SDK bridging. Use for any Cocos Creator code, performance, package size or build target question."
 version: "1.0.0"

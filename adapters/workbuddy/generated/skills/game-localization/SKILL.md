@@ -2,6 +2,7 @@
 name: "game-localization"
 display_name: "游戏本地化"
 display_name_en: "Game Localization"
+description: "Prepare a game for localization and run localization QA across languages, UI, narrative, store materials, and target builds. Use when planning new locales, handing off strings, adapting player-facing content, or diagnosing localization defects; human linguistic and in-build review remain required."
 description_zh: "游戏本地化相关的游戏开发与制作指导。"
 description_en: "Prepare a game for localization and run localization QA across languages, UI, narrative, store materials, and target builds. Use when planning new locales, handing off strings, adapting player-facing content, or diagnosing localization defects; human linguistic and in-build review remain required."
 version: "1.0.0"

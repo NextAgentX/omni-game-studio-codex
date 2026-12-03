@@ -2,6 +2,7 @@
 name: "game-telemetry-engineering"
 display_name: "游戏数据遥测"
 display_name_en: "Game Telemetry Engineering"
+description: "Design, instrument, verify, and monitor game telemetry from client events through delivery and aggregation. Use when adding analytics events, checking event schemas, fixing missing or duplicated events, planning offline retries, or validating a telemetry pipeline before analysis."
 description_zh: "游戏数据遥测相关的游戏开发与制作指导。"
 description_en: "Design, instrument, verify, and monitor game telemetry from client events through delivery and aggregation. Use when adding analytics events, checking event schemas, fixing missing or duplicated events, planning offline retries, or validating a telemetry pipeline before analysis."
 version: "1.0.0"

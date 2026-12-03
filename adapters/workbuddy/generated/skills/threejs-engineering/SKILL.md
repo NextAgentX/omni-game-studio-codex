@@ -2,6 +2,7 @@
 name: "threejs-engineering"
 display_name: "Three.js 游戏开发"
 display_name_en: "Threejs Engineering"
+description: "Build and maintain standalone browser games with Three.js, JavaScript and Vite. Use when the target is a browser-native WebGL/WebGPU game, a small static web game, or a lightweight procedural 3D prototype. Do not use for Cocos, Unity, Godot or Unreal projects that export to Web."
 description_zh: "Three.js 游戏开发相关的游戏开发与制作指导。"
 description_en: "Build and maintain standalone browser games with Three.js, JavaScript and Vite. Use when the target is a browser-native WebGL/WebGPU game, a small static web game, or a lightweight procedural 3D prototype. Do not use for Cocos, Unity, Godot or Unreal projects that export to Web."
 version: "1.0.0"

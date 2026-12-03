@@ -2,6 +2,7 @@
 name: "game-technical-art"
 display_name: "游戏技术美术"
 display_name_en: "Game Technical Art"
+description: "Bridge game art and engine implementation with asset budgets, import pipelines, shaders, VFX, LOD and target-device profiling plans. Use when defining or reviewing technical art requirements, 3D asset handoff, rendering cost, or art-to-engine validation; it does not generate or rig complete 3D models."
 description_zh: "游戏技术美术相关的游戏开发与制作指导。"
 description_en: "Bridge game art and engine implementation with asset budgets, import pipelines, shaders, VFX, LOD and target-device profiling plans. Use when defining or reviewing technical art requirements, 3D asset handoff, rendering cost, or art-to-engine validation; it does not generate or rig complete 3D models."
 version: "1.0.0"

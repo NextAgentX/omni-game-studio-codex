@@ -2,6 +2,7 @@
 name: "omni-game-studio"
 display_name: "全能游戏工作室"
 display_name_en: "Omni Game Studio"
+description: "Orchestrate game production across Cocos Creator, Unity, Godot and Unreal Engine 5, plus standalone Three.js browser games — design, economy, technical art, multiplayer, online backend and telemetry, account security, accessibility, engineering, audio, QA, localization, WeChat mini-game operations, growth, release and data analysis. Use when planning a game, choosing a stack, preparing online operations, integrating art, porting platforms, fixing performance, or preparing a release."
 description_zh: "统筹游戏设计、制作、工程、运营与发行工作。"
 description_en: "Orchestrate game production across Cocos Creator, Unity, Godot and Unreal Engine 5, plus standalone Three.js browser games — design, economy, technical art, multiplayer, online backend and telemetry, account security, accessibility, engineering, audio, QA, localization, WeChat mini-game operations, growth, release and data analysis. Use when planning a game, choosing a stack, preparing online operations, integrating art, porting platforms, fixing performance, or preparing a release."
 version: "1.0.0"

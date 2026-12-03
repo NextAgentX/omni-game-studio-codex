@@ -118,9 +118,9 @@ Expected: package contains shared skills and valid DSH metadata without Codex-on
 - [x] Generate Skill payloads with required localized metadata and preserved canonical bodies.
 - [x] Document ZIP-ready local generation and separate marketplace upload/review.
 - [x] Run focused WorkBuddy tests, package build, repository validator, and diff check.
-- [ ] Commit scoped changes; report commit SHA and any validation limits.
+- [x] Commit scoped changes; report commit SHA and any validation limits.
 
-**Execution report (2026-12-03):** Focused WorkBuddy tests passed (4 tests); Skill generation and package build passed; `python tools/validate_repo.py` passed (257 checks, 0 warnings, 0 errors); `git diff --check` passed. Package build output: `build/agent-packages-workbuddy-02/workbuddy/omni-game-studio-skills`. No marketplace upload/review was performed. Expert Team remains deferred. The requested root `AGENTS.md` is absent in this worktree; no root guidance file was available to read.
+**Execution report (2026-12-03):** SDD fix round 1 adds canonical `description` and tests exact semantic equality for every generated skill. Reruns clean only direct bundle directories inside the marked output root; the ownership marker is stored beside (not inside) `generated/skills`, and unmarked non-empty roots are refused. Regression tests cover changed sources and metadata, removed skills/resources, retained canonical bodies, outside-path preservation, and equality between the committed output tree and a fresh render. Focused WorkBuddy tests passed (7 tests); fresh package build passed; repository validator passed (257 checks, 0 warnings, 0 errors); `git diff --check` passed. Marketplace upload/review was not performed. Expert Team remains deferred. Root `AGENTS.md` is absent in this worktree.
 
 Run: `python tools/generate_workbuddy_packages.py`
 Run: `python tools/build_agent_packages.py --target workbuddy --out build/agent-packages-workbuddy`

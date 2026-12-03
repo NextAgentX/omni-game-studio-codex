@@ -2,6 +2,7 @@
 name: "unreal-engineering"
 display_name: "Unreal 游戏开发"
 display_name_en: "Unreal Engineering"
+description: "Engineer games in Unreal Engine 5 — inspect and extend C++/Blueprint projects, design module and directory structure, implement the Gameplay Framework, profile performance, and configure BuildCookRun packaging. Use when the project uses Unreal Engine."
 description_zh: "Unreal 游戏开发相关的游戏开发与制作指导。"
 description_en: "Engineer games in Unreal Engine 5 — inspect and extend C++/Blueprint projects, design module and directory structure, implement the Gameplay Framework, profile performance, and configure BuildCookRun packaging. Use when the project uses Unreal Engine."
 version: "1.0.0"

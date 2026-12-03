@@ -2,6 +2,7 @@
 name: "game-data-analysis"
 display_name: "游戏数据分析"
 display_name_en: "Game Data Analysis"
+description: "Analyze game telemetry and business data for retention, cohorts, progression funnels, economy, monetization, activities, releases, and experiments. Use when a user provides game data or asks why a metric changed; distinguish data quality, descriptive evidence, and causal claims."
 description_zh: "游戏数据分析相关的游戏开发与制作指导。"
 description_en: "Analyze game telemetry and business data for retention, cohorts, progression funnels, economy, monetization, activities, releases, and experiments. Use when a user provides game data or asks why a metric changed; distinguish data quality, descriptive evidence, and causal claims."
 version: "1.0.0"
