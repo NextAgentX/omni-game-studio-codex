@@ -26,3 +26,16 @@
 
 - No network requests or filesystem writes are performed by the adapter checker. The repository already had unrelated untracked planning/specification files; they were left untouched and excluded from the commit.
 - The brief's pre-implementation expected-failure command was not rerun after implementation; all focused and repository checks above were run against the finished change.
+
+## Round 1 review fix
+
+- Mirrored `tools/build_agent_packages.py::_safe_destination`: the validator now rejects Windows absolute/drive paths, reserved device names (including numbered COM/LPT forms), trailing dots or spaces, ADS colons, invalid Windows punctuation, and control characters. It retains slash-separated relative normalization and rejects traversal.
+- Mirrored `_prevalidate_package` overlap handling: equal destinations and either parent/child ordering are rejected after case-insensitive normalized component comparison.
+- Added fixtures for representative invalid Windows components and both parent/child destination orderings.
+
+### Commands and exact outcomes
+
+- `python -m unittest tools.tests.test_adapter_registry -v` — PASS; 10 tests.
+- `python -m unittest discover -s tools/tests -v` — PASS; 25 tests.
+- `python tools/validate_repo.py` — PASS; 241 checks passed, 0 warnings, 0 errors.
+- `git diff --check` — PASS; no whitespace errors.

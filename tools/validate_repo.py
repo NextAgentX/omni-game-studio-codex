@@ -13,7 +13,7 @@ import argparse
 import json
 import re
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from urllib.parse import urlsplit
 
 try:  # Python 3.11+
@@ -175,6 +175,12 @@ def check_manifests(root: Path, rep: Reporter) -> None:
 
 ADAPTER_STATUSES = {"planned", "packaged", "install-verified", "behavior-verified"}
 ADAPTER_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+WINDOWS_RESERVED_NAMES = {"con", "prn", "aux", "nul"}
+WINDOWS_RESERVED_NAMES.update(f"com{number}" for number in range(1, 10))
+WINDOWS_RESERVED_NAMES.update(f"lpt{number}" for number in range(1, 10))
+WINDOWS_RESERVED_NAMES.update(f"com{number}" for number in "¹²³")
+WINDOWS_RESERVED_NAMES.update(f"lpt{number}" for number in "¹²³")
+WINDOWS_INVALID_PATH_CHARS = set('<>:"/\\|?*')
 
 
 def _safe_repo_path(root: Path, raw: object) -> Path | None:
@@ -189,6 +195,28 @@ def _safe_repo_path(root: Path, raw: object) -> Path | None:
     except ValueError:
         return None
     return candidate
+
+
+def _safe_adapter_destination(raw: object) -> str | None:
+    """Return the builder-normalized portable destination, or None if unsafe."""
+    if not isinstance(raw, str) or not raw:
+        return None
+    posix_path = PurePosixPath(raw)
+    windows_path = PureWindowsPath(raw)
+    if posix_path.is_absolute() or windows_path.is_absolute() or windows_path.drive:
+        return None
+    parts = []
+    for component in raw.split("/"):
+        if component in ("", "."):
+            continue
+        if (component == ".." or component.endswith((".", " "))
+                or any(char in WINDOWS_INVALID_PATH_CHARS or ord(char) < 32 for char in component)):
+            return None
+        device_stem = component.split(".", 1)[0].rstrip(" .").casefold()
+        if device_stem in WINDOWS_RESERVED_NAMES or re.fullmatch(r"(?:com|lpt)[1-9]", device_stem):
+            return None
+        parts.append(component)
+    return PurePosixPath(*parts).as_posix()
 
 
 def check_adapters(root: Path, rep: Reporter) -> None:
@@ -262,7 +290,7 @@ def check_adapters(root: Path, rep: Reporter) -> None:
         if not isinstance(packages, list) or not packages:
             rep.fail(f"{manifest.relative_to(root)}: packages must be a non-empty list")
             continue
-        destinations: set[str] = set()
+        destinations: list[tuple[tuple[str, ...], str]] = []
         for p_index, package in enumerate(packages):
             p_label = f"{manifest.relative_to(root)}: packages[{p_index}]"
             if not isinstance(package, dict) or not isinstance(package.get("name"), str) or not package["name"].strip():
@@ -285,16 +313,17 @@ def check_adapters(root: Path, rep: Reporter) -> None:
                 else:
                     rep.ok(f"{target_id}: mapped source exists")
                 raw_destination = mapping.get("destination")
-                if (not isinstance(raw_destination, str) or "\\" in raw_destination
-                        or raw_destination.startswith("/") or re.match(r"^[a-zA-Z]:", raw_destination)
-                        or any(part == ".." for part in raw_destination.split("/"))):
+                destination = _safe_adapter_destination(raw_destination)
+                if destination is None:
                     rep.fail(f"{f_label}: unsafe destination path {raw_destination!r}")
                     continue
-                destination = "/".join(part for part in raw_destination.split("/") if part not in ("", ".")) or "."
-                dest_key = destination.casefold()
-                if dest_key in destinations:
-                    rep.fail(f"{f_label}: colliding destination {destination!r}")
-                destinations.add(dest_key)
+                parts = tuple(part.casefold() for part in PurePosixPath(destination).parts)
+                overlap = next((previous for previous, previous_path in destinations
+                                if (parts == previous[:len(parts)] or previous == parts[:len(previous)])), None)
+                if overlap is not None:
+                    previous_path = next(path for previous, path in destinations if previous == overlap)
+                    rep.fail(f"{f_label}: overlapping destinations {previous_path!r} and {destination!r}")
+                destinations.append((parts, destination))
                 rep.ok(f"{target_id}: destination is safe")
 
 

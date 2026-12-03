@@ -87,10 +87,10 @@ class AdapterRegistryTests(unittest.TestCase):
             "source_urls": ["https://example.com/docs"],
         }
 
-    def _manifest(self, target_id="sample", destination="bundle"):
-        return {"target_id": target_id, "packages": [{"name": "sample", "files": [
-            {"source": "source.txt", "destination": destination}
-        ]}]}
+    def _manifest(self, target_id="sample", destination="bundle", additional_destinations=()):
+        files = [{"source": "source.txt", "destination": path}
+                 for path in (destination, *additional_destinations)]
+        return {"target_id": target_id, "packages": [{"name": "sample", "files": files}]}
 
     def test_unknown_manifest_target_is_rejected(self):
         errors = self._check_fixture(self._packaged_target(), self._manifest("other"))
@@ -109,6 +109,29 @@ class AdapterRegistryTests(unittest.TestCase):
     def test_unsafe_mapped_destination_is_rejected(self):
         errors = self._check_fixture(self._packaged_target(), self._manifest(destination="../escape"))
         self.assertTrue(any("unsafe destination" in error for error in errors), errors)
+
+    def test_windows_invalid_destination_components_are_rejected(self):
+        invalid_destinations = (
+            "CON", "folder/NUL.txt", "COM1.log", "folder/name.", "folder/name ",
+            "file:stream", "bad<name", "bad|name", "bad?name", "bad*name", "bad\x01name",
+            "C:/absolute/path",
+        )
+        for destination in invalid_destinations:
+            with self.subTest(destination=destination):
+                errors = self._check_fixture(
+                    self._packaged_target(), self._manifest(destination=destination)
+                )
+                self.assertTrue(any("unsafe destination" in error for error in errors), errors)
+
+    def test_parent_child_destinations_are_rejected(self):
+        for destinations in (("bundle", ("bundle/file.txt",)),
+                              ("bundle/file.txt", ("bundle",))):
+            with self.subTest(destinations=destinations):
+                errors = self._check_fixture(
+                    self._packaged_target(),
+                    self._manifest(destination=destinations[0], additional_destinations=destinations[1]),
+                )
+                self.assertTrue(any("overlapping destinations" in error for error in errors), errors)
 
 
 if __name__ == "__main__":
