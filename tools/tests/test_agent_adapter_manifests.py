@@ -14,6 +14,126 @@ DSH_ADAPTER = ROOT / "adapters" / "dsh"
 TRAE_ADAPTER = ROOT / "adapters" / "trae"
 
 
+class NativePackageAdapterTests(unittest.TestCase):
+    def target(self, target_id):
+        registry = json.loads((ROOT / "adapters" / "targets.json").read_text(encoding="utf-8"))
+        return next(item for item in registry["targets"] if item["id"] == target_id)
+
+    def adapter(self, target_id):
+        return ROOT / "adapters" / target_id
+
+    def mappings(self, target_id):
+        manifest_path = self.target(target_id)["adapter_manifest"]
+        manifest = json.loads((ROOT / manifest_path).read_text(encoding="utf-8"))
+        self.assertEqual(manifest["target_id"], target_id)
+        return {item["destination"]: item["source"] for item in manifest["packages"][0]["files"]}
+
+    def test_opencode_has_version_separated_contracts(self):
+        target = self.target("opencode")
+        self.assertEqual(target["adapter_manifest"], "adapters/opencode/adapter.json")
+        files = self.mappings("opencode")
+        self.assertIn("opencode-v1.jsonc", files)
+        self.assertIn("opencode-v2.jsonc", files)
+        self.assertIn("v1-tool-map.json", files)
+        self.assertIn("v2-tool-map.json", files)
+        self.assertEqual(json.loads((ROOT / files["v1-tool-map.json"]).read_text())["plugin_config_key"], "plugin")
+        self.assertEqual(json.loads((ROOT / files["v2-tool-map.json"]).read_text())["plugin_config_key"], "plugins")
+        readme = (self.adapter("opencode") / "README.md").read_text(encoding="utf-8").casefold()
+        self.assertIn("do not run", readme)
+        self.assertIn("v1", readme)
+        self.assertIn("v2", readme)
+
+    def test_pi_package_contains_compaction_and_optional_companions(self):
+        target = self.target("pi")
+        self.assertEqual(target["adapter_manifest"], "adapters/pi/adapter.json")
+        files = self.mappings("pi")
+        self.assertIn("package.json", files)
+        self.assertIn("extensions/startup.ts", files)
+        extension = (ROOT / files["extensions/startup.ts"]).read_text(encoding="utf-8")
+        for event in ("session_before_compact", "session_compact", "session_compact_failed"):
+            self.assertIn(event, extension)
+        readme = (self.adapter("pi") / "README.md").read_text(encoding="utf-8").casefold()
+        self.assertIn("optional", readme)
+        self.assertIn("subagent", readme)
+        self.assertIn("task-list", readme)
+
+    def test_qwen_uses_native_extension_and_states_portable_limits(self):
+        target = self.target("qwen-code")
+        self.assertEqual(target["adapter_manifest"], "adapters/qwen-code/adapter.json")
+        files = self.mappings("qwen-code")
+        self.assertIn("qwen-extension.json", files)
+        self.assertNotIn("hooks/hooks.json", files)
+        manifest = json.loads((ROOT / files["qwen-extension.json"]).read_text(encoding="utf-8"))
+        self.assertEqual(manifest["name"], "omni-game-studio")
+        readme = (self.adapter("qwen-code") / "README.md").read_text(encoding="utf-8").casefold()
+        self.assertIn("agent plugins v1", readme)
+        self.assertIn("not activated", readme)
+        self.assertIn("extension", readme)
+
+    def test_hermes_post_compaction_is_observer_only(self):
+        target = self.target("hermes-agent")
+        self.assertEqual(target["adapter_manifest"], "adapters/hermes-agent/adapter.json")
+        self.assertIn("observer", target["hook_mode"].casefold())
+        self.assertIn("ignored", target["hook_mode"].casefold())
+        files = self.mappings("hermes-agent")
+        self.assertIn("plugin.yaml", files)
+        self.assertIn("__init__.py", files)
+        code = (ROOT / files["__init__.py"]).read_text(encoding="utf-8").casefold()
+        self.assertIn("post_compaction", code)
+        self.assertIn("return values are ignored", code)
+        self.assertNotIn("return {\"context\"", code)
+        readme = (self.adapter("hermes-agent") / "README.md").read_text(encoding="utf-8").casefold()
+        self.assertIn("cannot inject", readme)
+
+    def test_muse_requires_explicit_approval_and_documents_platform_limits(self):
+        target = self.target("muse")
+        self.assertEqual(target["adapter_manifest"], "adapters/muse/adapter.json")
+        self.assertIn("approval", target["distribution"].casefold())
+        files = self.mappings("muse")
+        self.assertIn(".claude-plugin/plugin.json", files)
+        self.assertIn(".muse/hooks.json", files)
+        self.assertIn("SessionStart", (ROOT / files[".muse/hooks.json"]).read_text(encoding="utf-8"))
+        readme = (self.adapter("muse") / "README.md").read_text(encoding="utf-8").casefold()
+        self.assertIn("approve", readme)
+        self.assertIn("platform", readme)
+        self.assertIn("windows", readme)
+
+    def test_all_five_native_packages_build_with_canonical_skills(self):
+        package_names = {
+            "opencode": "omni-game-studio",
+            "pi": "omni-game-studio-pi",
+            "qwen-code": "omni-game-studio",
+            "hermes-agent": "omni-game-studio",
+            "muse": "omni-game-studio",
+        }
+        skill_roots = {
+            "opencode": ".opencode/skills",
+            "pi": "skills",
+            "qwen-code": "skills",
+            "hermes-agent": "skills",
+            "muse": "skills",
+        }
+        expected_entries = {
+            "opencode": ("opencode-v1.jsonc", "opencode-v2.jsonc", "v1-tool-map.json", "v2-tool-map.json"),
+            "pi": ("package.json", "extensions/startup.ts"),
+            "qwen-code": ("qwen-extension.json",),
+            "hermes-agent": ("plugin.yaml", "__init__.py"),
+            "muse": (".claude-plugin/plugin.json", ".muse/hooks.json", "hooks/session_start.py"),
+        }
+        canonical = ROOT / "marketplace/plugins/omni-game-studio/skills"
+        expected_skills = {path.parent.name for path in canonical.glob("*/SKILL.md")}
+        with tempfile.TemporaryDirectory() as directory:
+            packages = build_packages(ROOT, "all", Path(directory))
+            for target_id, package_name in package_names.items():
+                with self.subTest(target=target_id):
+                    package = Path(directory) / target_id / package_name
+                    self.assertIn(package, packages)
+                    root = package / skill_roots[target_id]
+                    self.assertEqual({path.parent.name for path in root.glob("*/SKILL.md")}, expected_skills)
+                    for entry in expected_entries[target_id]:
+                        self.assertTrue((package / entry).is_file(), entry)
+
+
 class ClaudeAdapterTests(unittest.TestCase):
     def test_plugin_manifest_and_shared_resource_tree(self):
         manifest = json.loads((ADAPTER / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))

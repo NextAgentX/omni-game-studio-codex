@@ -1,0 +1,17 @@
+{
+  "target_id": "qwen-code",
+  "packages": [
+    {
+      "name": "omni-game-studio",
+      "files": [
+        {"source": "adapters/qwen-code/qwen-extension.json", "destination": "qwen-extension.json"},
+        {"source": "adapters/qwen-code/README.md", "destination": "README.md"},
+        {"source": "marketplace/plugins/omni-game-studio/skills", "destination": "skills"},
+        {"source": "marketplace/plugins/omni-game-studio/scripts", "destination": "scripts"},
+        {"source": "marketplace/plugins/omni-game-studio/templates", "destination": "templates"},
+        {"source": "marketplace/plugins/omni-game-studio/references", "destination": "references"},
+        {"source": "adapters/claude-code/agents", "destination": "agents"}
+      ]
+    }
+  ]
+}

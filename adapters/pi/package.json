@@ -1,0 +1,10 @@
+{
+  "name": "omni-game-studio-pi",
+  "version": "3.7.1",
+  "description": "Omni Game Studio skills package for Pi",
+  "keywords": ["pi-package"],
+  "pi": {
+    "extensions": ["./extensions/startup.ts"],
+    "skills": ["./skills"]
+  }
+}

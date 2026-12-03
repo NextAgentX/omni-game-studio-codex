@@ -1,0 +1,17 @@
+{
+  "target_id": "pi",
+  "packages": [
+    {
+      "name": "omni-game-studio-pi",
+      "files": [
+        {"source": "adapters/pi/package.json", "destination": "package.json"},
+        {"source": "adapters/pi/README.md", "destination": "README.md"},
+        {"source": "adapters/pi/extensions/startup.ts", "destination": "extensions/startup.ts"},
+        {"source": "marketplace/plugins/omni-game-studio/skills", "destination": "skills"},
+        {"source": "marketplace/plugins/omni-game-studio/scripts", "destination": "scripts"},
+        {"source": "marketplace/plugins/omni-game-studio/templates", "destination": "templates"},
+        {"source": "marketplace/plugins/omni-game-studio/references", "destination": "references"}
+      ]
+    }
+  ]
+}

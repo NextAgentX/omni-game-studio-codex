@@ -1,0 +1,6 @@
+{
+  "name": "omni-game-studio",
+  "version": "3.7.1",
+  "description": "Shared game development skills and workflows for Muse Code",
+  "skills": "./skills"
+}

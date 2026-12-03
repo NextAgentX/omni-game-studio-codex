@@ -1,0 +1,18 @@
+{
+  "target_id": "muse",
+  "packages": [
+    {
+      "name": "omni-game-studio",
+      "files": [
+        {"source": "adapters/muse/.claude-plugin/plugin.json", "destination": ".claude-plugin/plugin.json"},
+        {"source": "adapters/muse/README.md", "destination": "README.md"},
+        {"source": "adapters/muse/hooks/hooks.json", "destination": ".muse/hooks.json"},
+        {"source": "adapters/muse/hooks/session_start.py", "destination": "hooks/session_start.py"},
+        {"source": "marketplace/plugins/omni-game-studio/skills", "destination": "skills"},
+        {"source": "marketplace/plugins/omni-game-studio/scripts", "destination": "scripts"},
+        {"source": "marketplace/plugins/omni-game-studio/templates", "destination": "templates"},
+        {"source": "marketplace/plugins/omni-game-studio/references", "destination": "references"}
+      ]
+    }
+  ]
+}

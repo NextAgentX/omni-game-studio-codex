@@ -1,0 +1,7 @@
+{
+  "api": "OpenCode V2",
+  "plugin_config_key": "plugins",
+  "skill_directory": ".opencode/skills",
+  "agent_directory": ".opencode/agents",
+  "mcp_configuration": "opencode.json(c) mcp"
+}

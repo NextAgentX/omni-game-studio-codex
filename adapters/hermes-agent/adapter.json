@@ -1,0 +1,17 @@
+{
+  "target_id": "hermes-agent",
+  "packages": [
+    {
+      "name": "omni-game-studio",
+      "files": [
+        {"source": "adapters/hermes-agent/plugin.yaml", "destination": "plugin.yaml"},
+        {"source": "adapters/hermes-agent/__init__.py", "destination": "__init__.py"},
+        {"source": "adapters/hermes-agent/README.md", "destination": "README.md"},
+        {"source": "marketplace/plugins/omni-game-studio/skills", "destination": "skills"},
+        {"source": "marketplace/plugins/omni-game-studio/scripts", "destination": "scripts"},
+        {"source": "marketplace/plugins/omni-game-studio/templates", "destination": "templates"},
+        {"source": "marketplace/plugins/omni-game-studio/references", "destination": "references"}
+      ]
+    }
+  ]
+}

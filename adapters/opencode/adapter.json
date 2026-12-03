@@ -1,0 +1,19 @@
+{
+  "target_id": "opencode",
+  "packages": [
+    {
+      "name": "omni-game-studio",
+      "files": [
+        {"source": "adapters/opencode/README.md", "destination": "README.md"},
+        {"source": "adapters/opencode/opencode-v1.jsonc", "destination": "opencode-v1.jsonc"},
+        {"source": "adapters/opencode/opencode-v2.jsonc", "destination": "opencode-v2.jsonc"},
+        {"source": "adapters/opencode/v1-tool-map.json", "destination": "v1-tool-map.json"},
+        {"source": "adapters/opencode/v2-tool-map.json", "destination": "v2-tool-map.json"},
+        {"source": "marketplace/plugins/omni-game-studio/skills", "destination": ".opencode/skills"},
+        {"source": "marketplace/plugins/omni-game-studio/scripts", "destination": "scripts"},
+        {"source": "marketplace/plugins/omni-game-studio/templates", "destination": "templates"},
+        {"source": "marketplace/plugins/omni-game-studio/references", "destination": "references"}
+      ]
+    }
+  ]
+}

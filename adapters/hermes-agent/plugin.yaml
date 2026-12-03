@@ -1,0 +1,5 @@
+name: omni-game-studio
+version: 3.7.1
+description: Shared Omni Game Studio workflows and skills
+provides_hooks:
+  - post_compaction
