@@ -47,7 +47,7 @@ class DSHAdapterTests(unittest.TestCase):
         self.assertEqual(manifest["target_id"], "dsh")
         files = manifest["packages"][0]["files"]
         mappings = {entry["destination"]: entry["source"] for entry in files}
-        skill_destination = ".agents/skills/omni-game-studio"
+        skill_destination = ".agents/skills"
         self.assertEqual(mappings[skill_destination], "marketplace/plugins/omni-game-studio/skills")
         self.assertTrue((ROOT / mappings[skill_destination]).is_dir())
         self.assertTrue((DSH_ADAPTER / "README.md").is_file())
@@ -56,8 +56,10 @@ class DSHAdapterTests(unittest.TestCase):
         self.assertFalse(any(destination.endswith((".toml", "hooks.json")) for destination in mappings))
 
         readme = (DSH_ADAPTER / "README.md").read_text(encoding="utf-8")
-        self.assertIn("python tools/build_agent_packages.py --target dsh --out build/agent-packages", readme)
-        self.assertIn(".agents/skills/omni-game-studio", readme)
+        self.assertIn("python tools/build_agent_packages.py --target dsh --out build/agent-packages-dsh-01", readme)
+        self.assertIn("must be an immediate child", readme)
+        self.assertIn("directly into", readme)
+        self.assertNotIn(".agents/skills/omni-game-studio", readme)
         self.assertIn("@deepseek-ai/dsh-tool-subagent", readme)
         self.assertIn("@deepseek-ai/dsh-subagent", readme)
         self.assertIn("does not configure a provider", readme)

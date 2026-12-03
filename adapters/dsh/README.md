@@ -10,22 +10,32 @@ available in user scope beneath the configured DSH and agents home directories.
 Build the package from the repository root:
 
 ```sh
-python tools/build_agent_packages.py --target dsh --out build/agent-packages
+python tools/build_agent_packages.py --target dsh --out build/agent-packages-dsh-01
 ```
 
-Copy the generated `build/agent-packages/dsh/omni-game-studio/.agents/skills/omni-game-studio`
-directory into the target project's `.agents/skills/` directory. The final
-layout is `.agents/skills/omni-game-studio/<skill-name>/SKILL.md`. For a
-user-wide installation, copy that same `omni-game-studio` directory beneath
-the DSH user `.agents/skills/` root. DSH's filesystem skill provider discovers
-the installed skills; no plugin registration file is required.
+Each `--out` path must be new and unused; the package builder refuses to
+overwrite a non-empty package directory. For every later build, choose another
+fresh output path (for example `build/agent-packages-dsh-02`) and use that same
+path when copying the output.
+
+Copy the contents of
+`build/agent-packages-dsh-01/dsh/omni-game-studio/.agents/skills/` directly into
+the target project's `.agents/skills/` directory. Each skill bundle directory
+must be an immediate child there, such as
+`.agents/skills/game-accessibility/SKILL.md`; do not add an adapter wrapper
+directory. For a user-wide installation, copy those same skill bundle
+directories directly into the DSH user `.agents/skills/` root. DSH's filesystem
+skill provider discovers skill bundles at that root; no plugin registration
+file is required.
 
 ## Update
 
-Rebuild with the same command and replace the existing
-`.agents/skills/omni-game-studio` directory with the generated directory.
-Replacing the directory removes skills that were deleted from the shared
-package. Keep local customizations outside this generated directory.
+Build with a fresh, unused `--out` path, then copy the generated skill bundle
+directories directly into `.agents/skills/`, replacing same-named bundles. For
+example, if the output is `build/agent-packages-dsh-02`, copy from
+`build/agent-packages-dsh-02/dsh/omni-game-studio/.agents/skills/`. Remove
+installed bundles that no longer exist in the generated source. Keep local
+customizations outside the managed skill bundles.
 
 ## Delegation and limits
 
