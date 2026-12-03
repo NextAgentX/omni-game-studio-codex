@@ -70,6 +70,9 @@ jobs:
       - name: Run regression tests
         working-directory: marketplace/plugins/omni-game-studio
         run: python -m unittest discover -s tests -v
+      - name: Run repository tool tests
+        working-directory: .
+        run: python -m unittest discover -s tools/tests -v
 
   gate:
     name: CI gate

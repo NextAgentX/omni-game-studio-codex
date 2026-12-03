@@ -1,6 +1,11 @@
 import json
+import tempfile
 import unittest
 from pathlib import Path
+from contextlib import redirect_stdout
+from io import StringIO
+
+from tools.validate_repo import Reporter, check_adapters
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -50,6 +55,60 @@ class AdapterRegistryTests(unittest.TestCase):
             with self.subTest(target=target["id"]):
                 self.assertTrue(manifest.is_relative_to(ROOT.resolve()))
                 self.assertTrue(manifest.is_file(), str(manifest))
+
+    def test_validator_accepts_repository_registry(self):
+        rep = Reporter()
+        with redirect_stdout(StringIO()):
+            check_adapters(ROOT, rep)
+        self.assertEqual(rep.errors, [])
+
+    def _check_fixture(self, target, manifest_data=None):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            adapter_path = "adapters/sample/adapter.json"
+            target["adapter_manifest"] = adapter_path
+            (root / "adapters" / "sample").mkdir(parents=True)
+            (root / "source.txt").write_text("source", encoding="utf-8")
+            (root / "adapters" / "targets.json").write_text(
+                json.dumps({"schema_version": 1, "targets": [target]}), encoding="utf-8"
+            )
+            if manifest_data is not None:
+                (root / adapter_path).write_text(json.dumps(manifest_data), encoding="utf-8")
+            rep = Reporter()
+            with redirect_stdout(StringIO()):
+                check_adapters(root, rep)
+            return rep.errors
+
+    def _packaged_target(self):
+        return {
+            "id": "sample", "display_name": "Sample", "install_surface": "CLI",
+            "distribution": "package", "skill_mode": "skills", "role_mode": "agents",
+            "hook_mode": "hooks", "mcp_mode": "MCP", "status": "packaged",
+            "source_urls": ["https://example.com/docs"],
+        }
+
+    def _manifest(self, target_id="sample", destination="bundle"):
+        return {"target_id": target_id, "packages": [{"name": "sample", "files": [
+            {"source": "source.txt", "destination": destination}
+        ]}]}
+
+    def test_unknown_manifest_target_is_rejected(self):
+        errors = self._check_fixture(self._packaged_target(), self._manifest("other"))
+        self.assertTrue(any("target_id" in error for error in errors), errors)
+
+    def test_invalid_status_is_rejected(self):
+        target = self._packaged_target()
+        target["status"] = "ready-ish"
+        errors = self._check_fixture(target, self._manifest())
+        self.assertTrue(any("invalid status" in error for error in errors), errors)
+
+    def test_missing_packaged_manifest_is_rejected(self):
+        errors = self._check_fixture(self._packaged_target())
+        self.assertTrue(any("manifest missing" in error for error in errors), errors)
+
+    def test_unsafe_mapped_destination_is_rejected(self):
+        errors = self._check_fixture(self._packaged_target(), self._manifest(destination="../escape"))
+        self.assertTrue(any("unsafe destination" in error for error in errors), errors)
 
 
 if __name__ == "__main__":

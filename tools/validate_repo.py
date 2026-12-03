@@ -14,6 +14,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 try:  # Python 3.11+
     import tomllib
@@ -170,6 +171,131 @@ def check_manifests(root: Path, rep: Reporter) -> None:
             rep.fail(f"plugin name mismatch between manifests: {names1} vs {names2}")
         else:
             rep.ok("root and nested marketplaces list the same plugins")
+
+
+ADAPTER_STATUSES = {"planned", "packaged", "install-verified", "behavior-verified"}
+ADAPTER_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+def _safe_repo_path(root: Path, raw: object) -> Path | None:
+    if not isinstance(raw, str) or not raw.strip() or "\\" in raw:
+        return None
+    relative = Path(raw)
+    if relative.is_absolute() or any(part in ("", ".", "..") for part in raw.split("/")):
+        return None
+    candidate = (root / relative).resolve()
+    try:
+        candidate.relative_to(root.resolve())
+    except ValueError:
+        return None
+    return candidate
+
+
+def check_adapters(root: Path, rep: Reporter) -> None:
+    """Validate adapter registry and package mappings without network or writes."""
+    rep.section("agent adapters")
+    registry = load_json(root / "adapters" / "targets.json", rep)
+    if registry is None:
+        return
+    if registry.get("schema_version") != 1:
+        rep.fail("adapters/targets.json: schema_version must be 1")
+    targets = registry.get("targets")
+    if not isinstance(targets, list) or not targets:
+        rep.fail("adapters/targets.json: targets must be a non-empty list")
+        return
+    ids: set[str] = set()
+    manifests: set[str] = set()
+    for index, target in enumerate(targets):
+        label = f"adapters/targets.json: targets[{index}]"
+        if not isinstance(target, dict):
+            rep.fail(f"{label}: expected an object")
+            continue
+        target_id = target.get("id")
+        if not isinstance(target_id, str) or not ADAPTER_ID.fullmatch(target_id):
+            rep.fail(f"{label}: invalid target id {target_id!r}")
+            continue
+        if target_id in ids:
+            rep.fail(f"{label}: duplicate target id {target_id!r}")
+        ids.add(target_id)
+        for field in ("display_name", "install_surface", "distribution", "skill_mode", "role_mode", "hook_mode", "mcp_mode"):
+            if not isinstance(target.get(field), str) or not target[field].strip():
+                rep.fail(f"{label}: {field} must be a non-empty string")
+        status = target.get("status")
+        if not isinstance(status, str) or status not in ADAPTER_STATUSES:
+            rep.fail(f"{label}: invalid status {status!r}")
+        else:
+            rep.ok(f"{target_id}: status {status}")
+        urls = target.get("source_urls")
+        if not isinstance(urls, list) or not urls:
+            rep.fail(f"{label}: source_urls must be a non-empty list")
+        else:
+            for url in urls:
+                try:
+                    parsed = urlsplit(url) if isinstance(url, str) else None
+                    valid = parsed is not None and parsed.scheme == "https" and bool(parsed.hostname)
+                except ValueError:
+                    valid = False
+                if valid:
+                    rep.ok(f"{target_id}: HTTPS source URL")
+                else:
+                    rep.fail(f"{label}: invalid HTTPS source URL {url!r}")
+        manifest = _safe_repo_path(root, target.get("adapter_manifest"))
+        if manifest is None:
+            rep.fail(f"{label}: adapter_manifest must be a safe repository-relative path")
+            continue
+        key = manifest.relative_to(root.resolve()).as_posix().casefold()
+        if key in manifests:
+            rep.fail(f"{label}: duplicate adapter_manifest path")
+        manifests.add(key)
+        if status == "planned":
+            rep.ok(f"{target_id}: planned manifest path reserved")
+            continue
+        if not manifest.is_file():
+            rep.fail(f"{target_id}: packaged adapter manifest missing: {key}")
+            continue
+        adapter = load_json(manifest, rep)
+        if adapter is None:
+            continue
+        if adapter.get("target_id") != target_id:
+            rep.fail(f"{manifest.relative_to(root)}: target_id must be {target_id!r}")
+        packages = adapter.get("packages")
+        if not isinstance(packages, list) or not packages:
+            rep.fail(f"{manifest.relative_to(root)}: packages must be a non-empty list")
+            continue
+        destinations: set[str] = set()
+        for p_index, package in enumerate(packages):
+            p_label = f"{manifest.relative_to(root)}: packages[{p_index}]"
+            if not isinstance(package, dict) or not isinstance(package.get("name"), str) or not package["name"].strip():
+                rep.fail(f"{p_label}: name must be a non-empty string")
+                continue
+            files = package.get("files")
+            if not isinstance(files, list) or not files:
+                rep.fail(f"{p_label}: files must be a non-empty list")
+                continue
+            for f_index, mapping in enumerate(files):
+                f_label = f"{p_label}: files[{f_index}]"
+                if not isinstance(mapping, dict):
+                    rep.fail(f"{f_label}: expected an object")
+                    continue
+                source = _safe_repo_path(root, mapping.get("source"))
+                if source is None:
+                    rep.fail(f"{f_label}: source must be a safe repository-relative path")
+                elif not source.exists():
+                    rep.fail(f"{f_label}: source does not exist: {mapping.get('source')!r}")
+                else:
+                    rep.ok(f"{target_id}: mapped source exists")
+                raw_destination = mapping.get("destination")
+                if (not isinstance(raw_destination, str) or "\\" in raw_destination
+                        or raw_destination.startswith("/") or re.match(r"^[a-zA-Z]:", raw_destination)
+                        or any(part == ".." for part in raw_destination.split("/"))):
+                    rep.fail(f"{f_label}: unsafe destination path {raw_destination!r}")
+                    continue
+                destination = "/".join(part for part in raw_destination.split("/") if part not in ("", ".")) or "."
+                dest_key = destination.casefold()
+                if dest_key in destinations:
+                    rep.fail(f"{f_label}: colliding destination {destination!r}")
+                destinations.add(dest_key)
+                rep.ok(f"{target_id}: destination is safe")
 
 
 def check_plugin(plugin: Path, rep: Reporter) -> str | None:
@@ -530,6 +656,7 @@ def main() -> int:
     print(f"validating {root}")
     check_root(root, rep)
     check_manifests(root, rep)
+    check_adapters(root, rep)
     plugin = root / PLUGIN_DIR
     version = check_plugin(plugin, rep) if plugin.is_dir() else None
     if plugin.is_dir():
