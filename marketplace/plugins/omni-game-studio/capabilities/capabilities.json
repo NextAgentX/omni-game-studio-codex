@@ -1,0 +1,95 @@
+{
+  "schema": "omni-capability-inventory/v1",
+  "description": "Machine-readable inventory of optional game production capability lines. Repository membership does not prove runtime, player, device, backend, telemetry, or platform verification.",
+  "counts": {
+    "skills": 33,
+    "game_skills": 28,
+    "copyright_skills": 5,
+    "subagents": 25,
+    "game_subagents": 21,
+    "copyright_subagents": 4,
+    "production_templates": 23,
+    "copyright_templates": 4,
+    "document_templates": 27,
+    "scripts": 16
+  },
+  "optional_capabilities": [
+    {
+      "role": "game-backend-architect",
+      "template": "templates/docs/19-online-backend.md",
+      "skill": "game-online-backend",
+      "family": "online-backend",
+      "priority": "P1",
+      "required_when": "Persistent service or transaction requirement",
+      "verification_evidence": "templates/docs/19-online-backend.md",
+      "status": "implemented_repository;runtime_not_assessed",
+      "description": "Own durable service boundaries, trusted state, transactions, compatibility, and recovery.",
+      "depends_on": [
+        "game-networking-design",
+        "game-account-security"
+      ]
+    },
+    {
+      "role": "game-telemetry-engineer",
+      "template": "templates/docs/18-telemetry.md",
+      "skill": "game-telemetry-engineering",
+      "family": "telemetry",
+      "priority": "P1",
+      "required_when": "Measurement implementation or data-delivery requirement",
+      "verification_evidence": "templates/docs/18-telemetry.md",
+      "status": "implemented_repository;runtime_not_assessed",
+      "description": "Implement and verify events from client production through collector acceptance and monitoring.",
+      "depends_on": [
+        "game-data-analysis"
+      ]
+    },
+    {
+      "role": "game-security-engineer",
+      "template": "templates/docs/20-security-anticheat.md",
+      "skill": "game-account-security",
+      "family": "account-security",
+      "priority": "P1",
+      "required_when": "Accounts, valuable state, trades, ranking, or abuse risk",
+      "verification_evidence": "templates/docs/20-security-anticheat.md",
+      "status": "implemented_repository;runtime_not_assessed",
+      "description": "Threat-model and verify account protection, fair play, abuse evidence, appeals, and response.",
+      "depends_on": [
+        "game-online-backend",
+        "game-networking-design"
+      ]
+    },
+    {
+      "role": "game-accessibility-specialist",
+      "template": "templates/docs/21-accessibility.md",
+      "skill": "game-accessibility",
+      "family": "accessibility",
+      "priority": "P1",
+      "required_when": "Accessibility requirements or an accessible core path commitment",
+      "verification_evidence": "templates/docs/21-accessibility.md",
+      "status": "implemented_repository;runtime_not_assessed",
+      "description": "Design and verify accessible pathways across visual, auditory, motor, cognitive, motion, and input needs.",
+      "depends_on": [
+        "game-qa-testing",
+        "game-art-direction",
+        "game-localization"
+      ]
+    },
+    {
+      "role": "wechat-minigame-operator",
+      "template": "templates/docs/22-wechat-minigame-operations.md",
+      "skill": "wechat-minigame-operations",
+      "family": "wechat-mini-game",
+      "priority": "P1",
+      "required_when": "WeChat mini-game launch, review, or platform operations",
+      "verification_evidence": "templates/docs/22-wechat-minigame-operations.md",
+      "status": "implemented_repository;runtime_not_assessed",
+      "description": "Operate WeChat mini-game discovery, sharing, review readiness, staged release, and evidence-led iteration.",
+      "depends_on": [
+        "game-release-liveops",
+        "game-telemetry-engineering",
+        "game-data-analysis",
+        "game-account-security"
+      ]
+    }
+  ]
+}

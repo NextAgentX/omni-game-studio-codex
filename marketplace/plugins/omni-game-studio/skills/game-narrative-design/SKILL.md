@@ -1,6 +1,6 @@
 ---
 name: game-narrative-design
-description: Design core gameplay loops, systems, economy and numbers, level pacing, narrative structure and retention hooks for a game. Use when writing a GDD, evaluating whether a gameplay idea is fun, tuning difficulty or economy, designing levels, or structuring story and worldbuilding.
+description: Design core gameplay loops, systems, level pacing, narrative structure and retention hypotheses for a game. Use when writing a GDD, evaluating a gameplay idea, designing levels, or structuring story and worldbuilding. Route detailed economy ledgers to game-economy-design and post-release metrics to game-data-analysis.
 ---
 
 # 游戏策划与叙事设计
@@ -24,18 +24,40 @@ description: Design core gameplay loops, systems, economy and numbers, level pac
 5. **写关卡与叙事**：关卡节奏表 + 叙事大纲，标注哪些信息由玩法传递、哪些交给文本
 6. **交叉校验**：主动标出"这几处影响包体和性能""这几处要美术出图""这一处要音频做交互反馈"
 
+## 关卡难度与动态调整
+
+设计固定难度或动态难度时，先把“关卡本身的难度”和“玩家当前表现”分开记录。区分关卡名义配置与系统实际施加后的难度；记录哪些场次触发了调整，以及它们是否适合用于估计玩家能力。若难度被动态修改，不能把调整后的通关结果直接当成未调整条件下的能力信号。
+
+只有项目确实需要个性化难度时才设计 DDA。先写明要解决的玩家问题、可调整维度、触发与冷却逻辑、玩家可见性、回退策略和体验护栏。不要从专家材料照搬固定窗口、系数、阈值或触发比例；先用目标玩法、可玩测试和真实玩家证据确定是否调整及其幅度。
+
+诊断卡点时先区分：生成/规则错误导致的不可解、尚未解锁或未教会机制导致的进度阻塞，以及玩家可以通过学习掌握的技巧挑战。前两类先修规则、生成或教学，再讨论调低难度。数据充分时，使用 `game-data-analysis` 核对成熟队列、失败位置和调整曝光；没有真实玩家记录时标 `NOT ASSESSED`。
+
+详细货币/成长账、单次与累计成本、资源来源/消耗/转移及公式交接，使用 `game-economy-design` 与 `templates/docs/11-economy-balance.md`。本技能中的数值表保留高层设计意图，不代替完整经济账。
+
+## 玩法验证（判断可玩性或评审原型时）
+
+仅在用户询问核心循环/可玩性、要求评审原型或需要 Go/No-Go 时执行；纯叙事或单点数值任务不强制走试玩流程。
+
+1. **拆解玩法**：写出玩家的核心动作、2–5 条关键规则、动作后的反馈、玩家需要做的选择，以及失败/奖励如何推动下一轮。
+2. **列出关键假设**：最多选 1–3 条当前最影响去留的假设。每条写清目标玩家与情境、可观察行为、最小原型或测试任务，以及测试前约定的判定阈值。
+3. **设计验证**：优先观察玩家实际操作和行为；需要时再结合玩家原话与行为数据。注明 build/版本、测试情境、样本来源和明显局限，不虚构参与者、结果或统计显著性。
+4. **整理证据**：把观察事实、玩家原话、设计者解释分开记录；证据冲突时保留差异并说明置信度，不把少量探索性试玩推广成总体结论。
+5. **给出决策**：只在实际证据达到预设条件时给 `GO` 或 `NO-GO`；有可修复问题或需要补测时给 `ITERATE`；没有可玩版本或实际观察时给 `NOT ASSESSED`，并列出下一次最小验证。
+
+MDA、心流、核心动作拆解和经典游戏对照用于提出假设与诊断问题，不能替代真实玩家观察。
 ## 输出模板
 
 ```
 ## 1. 一句话核心体验
 ## 2. 核心循环（30秒 / 5分钟 / 长期，配文字流程图）
 ## 3. 系统清单（MVP / 二期 / 砍掉，含优先级理由）
-## 4. 数值表（属性 / 成长 / 经济 / 难度，标注调参入口）
+## 4. 数值表（属性 / 成长 / 难度，标注调参入口；完整经济账交 `game-economy-design`）
 ## 5. 关卡与节奏表（序号 / 目标时长 / 新增机制 / 难度系数）
 ## 6. 叙事框架（世界观一句话 / 三幕 / 角色动机 / 传递方式）
 ## 7. 留存与变现钩子
 ## 8. 对技术与美术的硬需求（性能敏感点、资源量级、必出图清单）
-## 9. 待验证假设（每条写明验证方式与判定阈值）
+## 9. 玩法验证状态（GO / ITERATE / NO-GO / NOT ASSESSED；依据、证据路径与局限）
+## 10. 待验证假设（每条写明玩家行为信号、最小验证方式与预先设定的判定阈值）
 ```
 
 ## 边界
@@ -45,4 +67,7 @@ description: Design core gameplay loops, systems, economy and numbers, level pac
 - 叙事不能凌驾玩法：一段剧情打断核心循环超过 30 秒，必须给跳过方案
 - 不碰定价、投放、上架规则；不给技术实现方案（可以提"需要对象池"，但怎么写交给工程师）
 - 玩法是否好玩只能给假设和验证方式，不替玩家下结论
+- 没有实际试玩或运行证据时标记 `NOT ASSESSED`；不以 MDA、心流或专家判断伪装成玩家结论
+- 样本少或只覆盖特定人群时明确局限；不编造人数、结果、指标或统计显著性
 - 引擎能力会限制玩法边界：GDD 单列「该玩法对引擎能力的要求」，交引擎工程师确认可行性
+- 动态难度、关卡完成率或经济模型结论必须分开标注设计假设与实际数据；调整曝光会改变结果的解释口径

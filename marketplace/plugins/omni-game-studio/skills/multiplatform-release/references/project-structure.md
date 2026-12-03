@@ -158,3 +158,24 @@ res://
 | 全局单例 | 常驻节点 | Service Locator / DontDestroyOnLoad | Autoload |
 | 事件解耦 | EventTarget | C# event / UnityEvent | signal |
 | 平台条件编译 | `#if` 宏 | `#if UNITY_*` | Feature tag / 平台检测 |
+
+## 浏览器原生 Three.js 项目
+
+此结构用于直接运行在浏览器中的 Three.js 工程，不是上述引擎的 Web 导出结构。轻量项目可从 `templates/threejs-web/` 起步：
+
+```text
+index.html
+src/
+├── main.js       # Renderer、场景、相机、resize 与主循环
+├── game.js       # 玩法状态与实体更新
+├── input.js      # 键盘、pointer/touch 与失焦清理
+└── style.css     # DOM HUD、触控控件与响应式样式
+vite.config.js
+package.json
+dist/             # 生产构建输出，只部署该目录
+```
+
+- 先保持依赖精简；基础几何体、材质和 CSS HUD 可减少外部资源，但 Three.js 本身仍会进入生产 bundle。
+- 资源按来源/许可登记；构建报告将源目录、`dist/` 原始与 gzip 估算、HTML/JS/CSS 外链分开显示。
+- 使用 `base: './'` 或按实际托管路径设置 Vite base，确认子目录部署下的静态资源 URL。
+- 体积报告不代表浏览器交互、目标设备帧率或首次加载性能已经验证。

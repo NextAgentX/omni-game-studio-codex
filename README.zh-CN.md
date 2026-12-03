@@ -4,7 +4,7 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/NextAgentX/omni-game-studio-codex?style=social)](https://github.com/NextAgentX/omni-game-studio-codex/stargazers) [![Issues](https://img.shields.io/github/issues/NextAgentX/omni-game-studio-codex)](https://github.com/NextAgentX/omni-game-studio-codex/issues) [![CI](https://github.com/NextAgentX/omni-game-studio-codex/actions/workflows/ci.yml/badge.svg)](https://github.com/NextAgentX/omni-game-studio-codex/actions/workflows/ci.yml)
 
-**Omni Game Studio 是面向 Codex 的实用型游戏制作工具集。** 它把策划、工程、美术、音频、测试、发行等专业工作整理成可调用的技能、可选角色提示词、工程模板、文档模板和制作脚本，支持 **Cocos Creator、Unity、Godot 与 Unreal Engine 5**，另附一条可选的**软著申报能力线**，用于游戏做完后的确权与上架资质。
+**Omni Game Studio 是面向 Codex 的实用型游戏制作工具集。** 它把策划、工程、美术、音频、测试、发行等专业工作整理成可调用的技能、可选角色提示词、工程模板、文档模板和制作脚本，支持 **Cocos Creator、Unity、Godot、Unreal Engine 5，以及浏览器原生 Three.js 游戏开发**，另附一条可选的**软著申报能力线**，用于游戏做完后的确权与上架资质。
 
 你可以让它处理现有游戏中的单项任务，也可以从一个想法开始推进完整制作流程。它会沿用项目当前引擎和阶段，不会要求已有项目从零建档。
 
@@ -16,21 +16,21 @@ Omni Game Studio 为 Codex 提供这些分工明确的工作流，帮助把需�
 
 ### 包含内容
 
-- **20 个技能：** 15 个游戏制作技能（编排、设计、引擎工程、资源制作、QA、发行、运营）+ 5 个软著申报技能。
-- **13 个可选角色：** 9 个游戏角色（Cocos、Unity、Godot、Unreal、美术、音频、叙事、QA、发行）+ 4 个软著申报角色。
+- **33 个技能：** 28 个游戏制作技能（编排、玩法与经济设计、引擎工程、浏览器原生 Three.js、技术美术、资源制作、QA、社区运营、本地化、UA/ASO、发行、联网、在线后端、遥测、账号安全、可访问性、微信小游戏运营与数据分析）+ 5 个软著申报技能。
+- **25 个可选角色：** 21 个游戏角色（Cocos、Unity、Godot、Unreal、美术、技术美术、音频、叙事、经济、联网、在线后端、遥测、账号安全、可访问性、QA、发行、微信小游戏运营、数据分析、本地化、增长营销、社区运营）+ 4 个软著申报角色。
 - **16 个 Python 脚本：** AI 媒体适配、资源制作、manifest、构建、运行留证、音频、流程状态，以及 3 个软著材料检查脚本。
-- **14 份文档模板：** 10 份制作文档（路线图、Sprint 复盘、G1–G5 里程碑评审）+ 4 份软著申报模板（说明书与申请表、自评表、HTML 指导报告、FAQ）。
-- **3 个引擎模板：** Godot 4、Unity、Cocos Creator 3.x 小型起步工程（Unreal Engine 5 起步模板暂未提供）。
+- **27 份文档模板：** 23 份制作文档（含路线图、Sprint 复盘、G1–G5 里程碑评审、数据分析、经济平衡、技术美术与 3D 资产验收、多人联网、本地化、UA/ASO、社区运营、可用性试玩、遥测、在线后端、账号安全、可访问性和微信小游戏运营）+ 4 份软著申报模板（说明书与申请表、自评表、HTML 指导报告、FAQ）。
+- **项目模板：** 3 个引擎模板（Godot 4、Unity、Cocos Creator 3.x）+ 1 个浏览器原生 Three.js/Vite 网页模板；Unreal Engine 5 起步模板暂未提供。Three.js 路线不是第四个游戏引擎，也不是现有引擎的 Web 导出。
 
 #### 技能分组
 
 | 范围 | 技能 |
 |---|---|
 | 总编排与制作流水线 | `omni-game-studio`、`game-production-pipeline` |
-| 设计 | `game-narrative-design`、`game-art-direction`、`game-audio-design` |
-| 引擎工程 | `cocos-engineering`、`unity-engineering`、`godot-engineering`、`unreal-engineering` |
-| 美术、动效与音频制作 | `game-art-production`、`game-animation-production`、`game-audio-production` |
-| QA、平台与发行 | `game-qa-testing`、`multiplatform-release`、`game-release-liveops` |
+| 设计 | `game-narrative-design`、`game-economy-design`、`game-art-direction`、`game-audio-design` |
+| 引擎与浏览器工程 | `cocos-engineering`、`unity-engineering`、`godot-engineering`、`unreal-engineering`、`threejs-engineering` |
+| 美术、技术美术、动效、音频与本地化 | `game-art-production`、`game-technical-art`、`game-animation-production`、`game-audio-production`、`game-localization` |
+| QA、平台、在线、安全、可访问性、运营与数据 | `game-qa-testing`、`multiplatform-release`、`game-release-liveops`、`game-networking-design`、`game-online-backend`、`game-telemetry-engineering`、`game-account-security`、`game-accessibility`、`game-community-operations`、`game-growth-marketing`、`wechat-minigame-operations`、`game-data-analysis` |
 | 软著申报 | `copyright-filing`、`software-name-checker`、`copyright-material-kit`、`copyright-risk-audit`、`copyright-filing-guide` |
 
 ### 制作流程
@@ -120,7 +120,7 @@ python scripts/gen_ai_audio.py sfx --prompt "short bright pickup chime" --durati
 
 ### 模板、脚本与检查
 
-`templates/docs/` 包含七个阶段文档和三个生命周期模板：制作路线图、Sprint 复盘、里程碑评审；`templates/copyright/` 另有 4 份软著申报模板。三个引擎模板都刻意保持小而清晰：Godot 4 模板可运行，Unity 模板需执行场景生成步骤，Cocos 模板需在编辑器中创建场景；Unreal Engine 5 起步模板暂未提供，需由 `unreal-engineer` 生成工程骨架。
+`templates/docs/` 包含七个阶段文档，以及十六个按需使用的补充模板：路线图、Sprint/里程碑复盘、数据分析、经济平衡、技术美术与 3D 资产验收、多人联网架构、本地化/LQA、UA/ASO 增长、社区运营、可用性试玩、遥测工程、在线后端、账号安全、可访问性和微信小游戏运营。补充模板不新增阶段门禁。`templates/copyright/` 另有 4 份软著申报模板。三个引擎模板都刻意保持小而清晰：Godot 4 模板可运行，Unity 模板需执行场景生成步骤，Cocos 模板需在编辑器中创建场景；另有一个独立的 Three.js + Vite 网页模板，构建输出为静态 `dist/`，不属于第四个引擎；Unreal Engine 5 起步模板暂未提供，需由 `unreal-engineer` 生成工程骨架。
 
 `scripts/` 包含：
 
@@ -134,6 +134,20 @@ python scripts/gen_ai_audio.py sfx --prompt "short bright pickup chime" --durati
 
 运行各脚本的 `--help` 查看参数。部分图片工具需要 Pillow，音频压缩可选使用 ffmpeg。更多细节见[脚本说明](marketplace/plugins/omni-game-studio/scripts/README.md)、[模板说明](marketplace/plugins/omni-game-studio/templates/README.md)和[版本记录](OPTIMIZATION.md)。
 
+### 按需能力线
+
+以下能力按项目条件启用，不作为每个游戏的强制前置：
+
+| 能力 | 技能与角色 | 文档工件 | 何时启用 | 最小验证 |
+|---|---|---|---|---|
+| 在线后端 | `game-online-backend` / `game-backend-architect` | `templates/docs/19-online-backend.md` | 账号、存档、库存、购买、排行榜、远程配置或恢复 | 幂等事务、旧客户端兼容、备份恢复与故障降级 |
+| 遥测实施 | `game-telemetry-engineering` / `game-telemetry-engineer` | `templates/docs/18-telemetry.md` | 新增埋点、漏报/重复、离线重试、管道验收 | 客户端事件到采集器和下游表逐项对账 |
+| 账号安全 | `game-account-security` / `game-security-engineer` | `templates/docs/20-security-anticheat.md` | 账号、价值资产、交易、竞技排名或欺诈风险 | 伪造/重放/越权拒绝、证据、申诉与处置演练 |
+| 可访问性 | `game-accessibility` / `game-accessibility-specialist` | `templates/docs/21-accessibility.md` | 字幕、输入、认知、动态敏感或核心路径无障碍需求 | 设计支持、技术检查和代表性玩家任务分别留证 |
+| 微信小游戏运营 | `wechat-minigame-operations` / `wechat-minigame-operator` | `templates/docs/22-wechat-minigame-operations.md` | 微信平台上线、分享承接、审核拒绝或版本运营 | 当前官方规则、候选包、后台材料和回滚证据 |
+
+能力清单和对应检查集中在 `capabilities/capabilities.json`，仓库自检会确认技能、角色、模板存在且计数没有漂移。清单只证明仓库存量；`NOT ASSESSED: repository inventory only; deployed services, collectors, devices, representative players, builds, and platform approval require target-project evidence`。
+
 ### 仓库自检
 
 CI 校验的是仓库本身，不是你的游戏。以下三条命令本地与每次推送执行的是同一套：
@@ -145,7 +159,7 @@ python scripts/skill_lint.py                   # SKILL.md 结构与引用解析
 python -m unittest discover -s tests -v        # 脚本回归测试
 ```
 
-`validate_repo.py` 无第三方依赖，专查会让市场安装失败的问题：市场清单能否解析到真实插件目录、`plugin.json` 必填字段与 semver、界面图资源是否存在、`SKILL.md` frontmatter 的 `name` 是否与目录一致、`references/` 死链、子代理 TOML 字段，以及误提交的 API 密钥。`skill_lint.py` 按 `PASS` / `WARN` / `FAIL` / `NOT ASSESSED` 四值打分，没评估就说没评估，不假装通过。
+`validate_repo.py` 无第三方依赖，专查会让市场安装失败的问题：市场清单能否解析到真实插件目录、`plugin.json` 必填字段与 semver、界面图资源是否存在、`SKILL.md` frontmatter 的 `name` 是否与目录一致、`references/` 死链、子代理 TOML 字段、能力清单与 README 数量漂移，以及误提交的 API 密钥。`skill_lint.py` 按 `PASS` / `WARN` / `FAIL` / `NOT ASSESSED` 四值打分，没评估就说没评估，不假装通过。
 
 打 `vX.Y.Z` 标签会触发发布流程：重跑全部检查，标签与 `plugin.json` 版本不一致时拒绝发布，并把 `omni-game-studio-X.Y.Z.zip` 与 `SHA256SUMS.txt` 附加到 GitHub Release。
 

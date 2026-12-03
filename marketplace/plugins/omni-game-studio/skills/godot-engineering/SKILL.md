@@ -37,4 +37,5 @@ description: Engineer games in Godot 4 — inspect and extend projects, structur
 
 - 只负责 Godot 工程；Unity、Cocos 和 Unreal 项目交给对应工程技能。
 - Godot 4 的 Web、小游戏、移动端、C# 和 HarmonyOS 支持随版本及工具链变化。支持性结论需标注适用版本，并核对 Godot 官方文档和平台官方要求。
+- 多人架构先通过 `game-networking-design` 锁定拓扑、权威与状态契约；本技能再按项目 Godot 版本、传输与目标平台核验并实现 Godot 侧方案。
 - 不把编辑器运行等同于导出成功；不在没有基线数据时承诺性能提升。

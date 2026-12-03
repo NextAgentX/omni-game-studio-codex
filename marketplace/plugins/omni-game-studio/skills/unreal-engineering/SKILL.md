@@ -37,5 +37,6 @@ description: Engineer games in Unreal Engine 5 — inspect and extend C++/Bluepr
 
 - 只负责 Unreal Engine 5 工程；Unity / Godot / Cocos 项目交给对应工程技能，跨引擎迁移由总编排协调。
 - 换模块划分、换 Gameplay Framework 落位、换存档与网络同步先给影响面再等确认。
+- 多人项目先通过 `game-networking-design` 明确拓扑、权威、状态契约和验收矩阵；本技能再按 UE/网络系统目标版本核验并实现 Unreal 侧方案。
 - UE 大版本、平台工具链、移动端贴图格式与着色器编译行为变化快；任何支持性结论标注适用版本并核对 Epic 官方文档与平台官方要求。
 - 不把编辑器可运行等同于打包通过；不在没有日志与实测体积时宣称「跑得通」或「包体达标」。

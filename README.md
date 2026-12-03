@@ -6,7 +6,7 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/NextAgentX/omni-game-studio-codex?style=social)](https://github.com/NextAgentX/omni-game-studio-codex/stargazers) [![Issues](https://img.shields.io/github/issues/NextAgentX/omni-game-studio-codex)](https://github.com/NextAgentX/omni-game-studio-codex/issues) [![CI](https://github.com/NextAgentX/omni-game-studio-codex/actions/workflows/ci.yml/badge.svg)](https://github.com/NextAgentX/omni-game-studio-codex/actions/workflows/ci.yml)
 
-Omni Game Studio gives Codex an engine-aware toolkit for game production. It brings together focused skills, optional specialist role prompts, starter projects, document templates, and production scripts for **Cocos Creator, Unity, Godot, and Unreal Engine 5**. It also adds an optional software copyright (软著) filing line for rights protection and store submission.
+Omni Game Studio gives Codex an engine-aware toolkit for game production. It brings together focused skills, optional specialist role prompts, starter projects, document templates, and production scripts for **Cocos Creator, Unity, Godot, Unreal Engine 5, and standalone Three.js browser games**. It also adds an optional software copyright (软著) filing line for rights protection and store submission.
 
 Use it for one focused task in an existing game or for a project that is still an idea. The workflow follows your chosen engine and project stage; it does not force an existing project through a from-scratch setup.
 
@@ -34,24 +34,24 @@ Omni Game Studio provides focused workflows for those jobs. It helps turn requir
 
 | Area | Included |
 |---|---|
-| Skills | 20 Codex skills: 15 for game production and 5 for China software copyright filing |
-| Optional role prompts | 13 specialist TOML profiles: 9 game roles (Cocos, Unity, Godot, Unreal, art, audio, narrative, QA, release) and 4 copyright-filing roles |
+| Skills | 33 Codex skills: 28 for game production and 5 for China software copyright filing |
+| Optional role prompts | 25 specialist TOML profiles: 21 game roles (Cocos, Unity, Godot, Unreal, art, technical art, audio, narrative, economy, networking, online backend, telemetry, security, accessibility, QA, release, WeChat mini-game operations, data analysis, localization, growth marketing, community operations) and 4 copyright-filing roles |
 | Production scripts | 16 Python tools for AI media adapters, asset processing, manifests, builds, run evidence, audio, pipeline state, and copyright document checks |
-| Document templates | 14 documents: 10 production templates plus 4 copyright-filing templates (manual and application fields, self-assessment, HTML guide, FAQ) |
-| Engine starters | Small starter projects for Godot 4, Unity, and Cocos Creator 3.x (no Unreal Engine 5 starter yet) |
+| Document templates | 27 documents: 23 production templates plus 4 copyright-filing templates (manual and application fields, self-assessment, HTML guide, FAQ) |
+| Project starters | Three engine starters (Godot 4, Unity, Cocos Creator 3.x) plus one browser-native Three.js/Vite starter; no Unreal Engine 5 starter yet |
 
 #### Skill map
 
 | Focus | Skills |
 |---|---|
 | Orchestration and production pipeline | `omni-game-studio`, `game-production-pipeline` |
-| Design | `game-narrative-design`, `game-art-direction`, `game-audio-design` |
-| Engine engineering | `cocos-engineering`, `unity-engineering`, `godot-engineering`, `unreal-engineering` |
-| Art, animation, and audio production | `game-art-production`, `game-animation-production`, `game-audio-production` |
-| QA, platforms, and release | `game-qa-testing`, `multiplatform-release`, `game-release-liveops` |
+| Design | `game-narrative-design`, `game-economy-design`, `game-art-direction`, `game-audio-design` |
+| Engine and browser engineering | `cocos-engineering`, `unity-engineering`, `godot-engineering`, `unreal-engineering`, `threejs-engineering` |
+| Art, animation, audio, and localization | `game-art-production`, `game-technical-art`, `game-animation-production`, `game-audio-production`, `game-localization` |
+| QA, platforms, online services, security, accessibility, operations, and analytics | `game-qa-testing`, `multiplatform-release`, `game-release-liveops`, `game-networking-design`, `game-online-backend`, `game-telemetry-engineering`, `game-account-security`, `game-accessibility`, `game-community-operations`, `game-growth-marketing`, `wechat-minigame-operations`, `game-data-analysis` |
 | Software copyright filing | `copyright-filing`, `software-name-checker`, `copyright-material-kit`, `copyright-risk-audit`, `copyright-filing-guide` |
 
-The specialist profiles in `subagents/` are optional. Skills remain usable when those role profiles are not installed; Codex can do the work directly.
+The 20 specialist profiles in `subagents/` are optional repository files; they are not included in the plugin-only release archive. Skills and templates remain usable when role profiles are not installed; Codex can do the work directly.
 
 ### Production workflow
 
@@ -140,7 +140,7 @@ Direct API requests may require separate credentials, service permissions, and p
 
 ### Templates, scripts, and checks
 
-The `templates/docs/` directory contains the seven stage documents and three lifecycle templates: a production roadmap, Sprint review, and milestone review. `templates/copyright/` holds four filing templates. Engine starters are intentionally small: the Godot 4 starter is runnable, the Unity starter needs its scene-generation step, and the Cocos starter needs a scene created in the editor.
+The `templates/docs/` directory contains seven stage documents and sixteen optional production templates for roadmaps, Sprint and milestone reviews, data analysis, economy balance, technical art and 3D asset acceptance, multiplayer architecture, localization, growth marketing, community operations, usability playtesting, telemetry, online backend, account security, accessibility, and WeChat mini-game operations. These optional templates do not add document gates. `templates/copyright/` holds four filing templates. Engine starters are intentionally small: the Godot 4 starter is runnable, the Unity starter needs its scene-generation step, and the Cocos starter needs a scene created in the editor. The separate browser-native Three.js/Vite starter builds to a static `dist/` directory; it is not a fourth game engine or an engine Web export.
 
 The `scripts/` directory includes:
 
@@ -154,6 +154,20 @@ The `scripts/` directory includes:
 
 Run the script-specific `--help` for parameters. Some image tools require Pillow; audio compression can use ffmpeg. See [scripts/README.md](marketplace/plugins/omni-game-studio/scripts/README.md), [templates/README.md](marketplace/plugins/omni-game-studio/templates/README.md), and [OPTIMIZATION.md](OPTIMIZATION.md) for more detail.
 
+### Optional capability lines
+
+Enable these lines only when the game needs them:
+
+| Capability | Skill and role | Artifact | Use when | Minimum verification |
+|---|---|---|---|---|
+| Online backend | `game-online-backend` / `game-backend-architect` | `templates/docs/19-online-backend.md` | Accounts, saves, inventory, purchases, leaderboards, remote config, or recovery | Idempotent transactions, old-client compatibility, backup/restore, and degraded behavior |
+| Telemetry engineering | `game-telemetry-engineering` / `game-telemetry-engineer` | `templates/docs/18-telemetry.md` | New events, missing/duplicate events, offline retries, or pipeline acceptance | Reconcile client events through collector and first downstream table |
+| Account security | `game-account-security` / `game-security-engineer` | `templates/docs/20-security-anticheat.md` | Accounts, valuable state, trades, competitive ranking, or fraud risk | Forgery/replay/authorization rejection, evidence, appeals, and response drills |
+| Accessibility | `game-accessibility` / `game-accessibility-specialist` | `templates/docs/21-accessibility.md` | Captions, input alternatives, cognition, motion sensitivity, or an accessible core path | Keep design support, technical checks, and representative-player validation distinct |
+| WeChat mini-game operations | `wechat-minigame-operations` / `wechat-minigame-operator` | `templates/docs/22-wechat-minigame-operations.md` | Launch, sharing, rejected review, or version operations on WeChat | Current official rules, candidate package, console materials, and rollback evidence |
+
+The machine-readable inventory lives in `capabilities/capabilities.json`. Repository validation checks that listed skills, roles, and templates exist and that README counts do not drift. This proves repository inventory only. `NOT ASSESSED: repository inventory only; deployed services, collectors, devices, representative players, builds, and platform approval require target-project evidence`.
+
 ### Repository checks
 
 CI validates the repository itself, not your game. The same three commands run locally and on every push:
@@ -165,7 +179,7 @@ python scripts/skill_lint.py                   # SKILL.md structure and referenc
 python -m unittest discover -s tests -v        # script regression tests
 ```
 
-`validate_repo.py` is dependency-free and checks what breaks marketplace installs: JSON manifests resolving to real plugin directories, `plugin.json` required fields and semver, view assets that exist, `SKILL.md` frontmatter names matching their directories, dangling `references/` paths, subagent TOML fields, and accidentally committed API keys. `skill_lint.py` scores each skill as `PASS` / `WARN` / `FAIL` / `NOT ASSESSED` instead of pretending an unassessed skill passed.
+`validate_repo.py` is dependency-free and checks what breaks marketplace installs: JSON manifests resolving to real plugin directories, `plugin.json` required fields and semver, view assets that exist, `SKILL.md` frontmatter names matching their directories, dangling `references/` paths, subagent TOML fields, capability-manifest and README count drift, and accidentally committed API keys. `skill_lint.py` scores each skill as `PASS` / `WARN` / `FAIL` / `NOT ASSESSED` instead of pretending an unassessed skill passed.
 
 Tagging `vX.Y.Z` runs the release workflow: it re-runs all checks, refuses to publish when the tag disagrees with `plugin.json`, and attaches a `omni-game-studio-X.Y.Z.zip` plus `SHA256SUMS.txt` to the GitHub release.
 

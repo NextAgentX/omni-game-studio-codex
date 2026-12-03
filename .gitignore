@@ -1,6 +1,10 @@
 __pycache__/
 *.py[cod]
 
-# Local agent workspace data (memory, logs) — not part of the shipped plugin
+# Ignore generated dependencies and build output in starter projects
+**/templates/**/node_modules/
+**/templates/**/dist/
+
+# Local agent workspace data (memory, logs) - not part of the shipped plugin
 .workbuddy-ai/
 .workbuddy/

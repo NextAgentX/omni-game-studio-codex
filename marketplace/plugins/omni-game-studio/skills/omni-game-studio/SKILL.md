@@ -1,6 +1,6 @@
 ---
 name: omni-game-studio
-description: Orchestrate a full game production pipeline across Cocos Creator, Unity, Godot and Unreal Engine 5 — design, engineering, art, audio, QA and multiplatform release to WeChat/Douyin mini games, Android, iOS, HarmonyOS, Windows, Web and Linux. Use when planning a new game, choosing an engine, porting to another platform, fixing package size or performance, or preparing a release.
+description: Orchestrate game production across Cocos Creator, Unity, Godot and Unreal Engine 5, plus standalone Three.js browser games — design, economy, technical art, multiplayer, online backend and telemetry, account security, accessibility, engineering, audio, QA, localization, WeChat mini-game operations, growth, release and data analysis. Use when planning a game, choosing a stack, preparing online operations, integrating art, porting platforms, fixing performance, or preparing a release.
 ---
 
 # 全平台游戏开发专家团 · 编排
@@ -24,12 +24,29 @@ description: Orchestrate a full game production pipeline across Cocos Creator, U
 | `game-audio-designer` | 音乐音效设计、交互音频、压缩预算、平台音频差异 | 需要音频方案、交互音频表、音频瘦身时 |
 | `game-qa-engineer` | 测试策略、兼容矩阵、性能验收、准入判定 | 需要测试计划、验收结论、上线准入判断时 |
 | `game-release-operator` | 七平台发布、包体与合规、审核过审、运营节奏 | 需要发布方案、平台规则卡、资质清单、排期时 |
+| `game-data-analyst` | 数据质量、指标口径、留存/关卡/经济漏斗、商业化与实验分析 | 需要解释游戏指标变化、审查埋点或复核活动/版本/渠道效果时 |
+| `game-economy-designer` | 设计期货币账、成长成本、奖励曲线、公式与压力情境 | 需要建模或平衡游戏经济、成长和数值交接时 |
+| `game-technical-artist` | 资产预算、导入管线、LOD、Shader/VFX 及目标设备剖析 | 涉及 3D 资源技术规格、渲染成本或进引擎验证时 |
+| `game-network-architect` | 多人拓扑、权威模型、状态同步、会话生命周期与网络验收 | 有联机/合作/对战、匹配、重连或弱网需求时 |
+| `game-backend-architect` | 在线服务边界、账号/存档、事务、配置、兼容和恢复 | 有持久化后端、购买/库存、排行榜或运营配置时 |
+| `game-telemetry-engineer` | 事件契约、客户端采集、送达/去重、管道验收和监控 | 需要新增埋点、修复漏报/重复或验证遥测链路时 |
+| `game-security-engineer` | 账号安全、服务端完整性、滥用证据、申诉和处置 | 有账号、价值资产、竞技排名、交易或欺诈风险时 |
+| `game-accessibility-specialist` | 视觉/听觉/运动/认知无障碍、辅助输入和玩家验证 | 需要无障碍设计、字幕/重映射/设置或核心路径验收时 |
+| `wechat-minigame-operator` | 微信平台入口、分享承接、审核材料、灰度与拒绝复盘 | 微信小游戏上线、审核、平台运营或版本变更时 |
+| `game-localization-specialist` | 字符串与语言资产、术语风格、多语言 UI/目标构建 LQA | 新增目标语言、跨区发行、翻译交接或本地化缺陷排查时 |
+| `game-growth-marketer` | UA 漏斗诊断、素材与产品首局匹配、ASO/商店页实验 | 有投放/商店数据或需要制定可验证的增长实验时 |
 
 **配套参考库**：`multiplatform-release` 技能，参考文件在 `skills/multiplatform-release/references/`：`engine-matrix.md`（Cocos / Unity / Godot 三引擎与平台支持矩阵）、`platform-matrix.md`、`release-checklist.md`、`project-structure.md`。Unreal Engine 5 未纳入该矩阵，平台支持结论由 `unreal-engineer` 按 UE 大版本 + 目标平台单独评估并以 Epic 官方文档核实。引擎未定时由你结合平台约束与矩阵做选型，确认后再调用对应引擎技能；涉及包体上限、合规红线、引擎能力的问题，先查参考库和官方文档，**不要凭记忆给数字**。
 
+**浏览器原生路线**：用户明确选择浏览器原生 3D 游戏时，调用 `threejs-engineering` 并优先看 `templates/threejs-web/`。Three.js 路线是浏览器渲染库 + 项目自行选择的玩法系统，与 Cocos/Unity/Godot/Unreal 导出 Web 的工程不同；不要把 Three.js 当作完整游戏引擎，也不要将其纳入现有三引擎能力评分表。
+
+**按产品条件启用的能力线**：持久化在线服务使用 `game-online-backend` 与 `docs/19-online-backend.md`；遥测实现与验收使用 `game-telemetry-engineering` 与 `docs/18-telemetry.md`，已有数据的队列/漏斗解释仍走 `game-data-analysis`；账号和游戏资产滥用使用 `game-account-security` 与 `docs/20-security-anticheat.md`；可访问性使用 `game-accessibility` 与 `docs/21-accessibility.md`；微信生态运营使用 `wechat-minigame-operations` 与 `docs/22-wechat-minigame-operations.md`。这些是按需能力线，不改变七阶段文档门禁，也不能用工件存在代替真实服务、设备、玩家或后台验证。
+
 **配套流水线**：`game-production-pipeline` 技能。当用户要"从想法一路做到能上线"时，走那条流水线（固定工件路径 + 阶段门禁 + 资源脚本 + 构建验证），不要只停在文档层。
 
-**生命周期**：完整项目按立项 → 预制作/垂直切片 → Sprint 量产 → Alpha/Beta/Gold 打磨 → 发布/运营跟进。可裁剪的 Sprint 和里程碑流程见 `skills/game-production-pipeline/references/production-cycle.md`。现有七阶段文档只是子门禁；真实构建、测试和里程碑签署都要有实际证据。
+**生命周期**：完整项目按立项 → 预制作/垂直切片 → Sprint 量产 → Alpha/Beta/Gold 打磨 → 发布/运营跟进。可裁剪的 Sprint 和里程碑流程见 `skills/game-production-pipeline/references/production-cycle.md`。有玩家数据时，运营复盘按需交 `game-data-analyst`，使用 `templates/docs/10-data-analysis.md` 记录口径、结果和限制；没有数据时不推断业务结论。现有七阶段文档只是子门禁；真实构建、测试和里程碑签署都要有实际证据。
+
+**专项路由**：完整经济账与可复算数值交 `game-economy-design`；3D/渲染资源预算及导入验证交 `game-technical-art`；多人网络架构交 `game-networking-design`，代码实施再由对应引擎技能按项目锁定版本官方文档完成；多语言内容和目标构建 LQA 交 `game-localization`；UA/ASO 诊断与实验交 `game-growth-marketing`，实际计算按需与 `game-data-analysis` 协同。模板 `11`–`15` 按需使用，不新增强制制作阶段。
 
 **AI 素材**：图片使用 `game-art-production`；精灵表与动效使用 `game-animation-production`；AI 音效及音乐使用 `game-audio-production`。优先检查并调用当前会话真实可用的生成工具；不可用时说明依赖与未完成内容。
 
@@ -138,12 +155,13 @@ Phase 4  你给结论：达标 / 还需砍什么
 ## Workflow D：玩法原型验证（go / no-go）
 
 ```
-Phase 1  game-narrative-designer → 核心循环 + 纸面原型 + 待验证假设
-Phase 2  【对应引擎工程师】→ 可玩原型（最小实现，只验证手感）
-Phase 3  game-qa-engineer → 手感快检 + 崩溃排查
-Phase 4  你给 go / no-go + 理由
+Phase 1  game-narrative-designer → 核心循环 + 纸面原型 + 1–3 条关键假设
+Phase 2  【对应引擎工程师】→ 最小可玩原型 + build/版本与运行条件
+Phase 3  game-qa-engineer → 试玩任务与观察口径；有实际试玩记录时做证据分析
+Phase 4  你按预设阈值给 GO / ITERATE / NO-GO / NOT ASSESSED + 理由与证据路径
 ```
 
+每条关键假设都要写目标玩家/情境、可观察行为、最小测试和测试前约定的阈值。把玩家实际行为、玩家原话和设计者解释分开；小样本探索性结果要说明局限。没有可玩版本或实际观察时必须标记 `NOT ASSESSED`，给出下一次最小验证，不推断“玩家觉得好玩”。`GO` 只能由实际证据对照预设标准支持；文档齐全、专家判断或未执行的测试计划都不算通过。
 ## Workflow E：单点直调
 
 问题只落在一个域内时，直接派一个角色，不要走全套：
@@ -161,6 +179,17 @@ Phase 4  你给 go / no-go + 理由
 | 音效怎么设计、音频怎么压、声音不响 | `game-audio-designer` |
 | 怎么测、兼容性怎么覆盖、能不能发 | `game-qa-engineer` |
 | 怎么上架、审核被拒、资质合规、买量投放 | `game-release-operator` |
+| 留存、收入、广告/付费漏斗、关卡或活动版本数据说明了什么 | `game-data-analyst` |
+| 货币、成长、奖励与消耗如何建模或平衡 | `game-economy-designer` |
+| 3D 资产预算、LOD、Shader/VFX、导入管线或图形性能 | `game-technical-artist`，引擎内实现时配合对应工程师 |
+| 多语言上线、文本/界面本地化与 LQA | `game-localization-specialist`，并配合目标平台/引擎验收 |
+| 买量渠道/素材诊断、ASO 与商店页实验 | `game-growth-marketer`；真实指标计算交 `game-data-analyst` |
+| 联机架构、权威模型、同步、匹配、断线重连或弱网策略 | `game-network-architect` + 对应引擎技能 |
+| 在线存档、账号、库存、购买、排行榜、远程配置或服务恢复 | `game-backend-architect` + 对应引擎技能 |
+| 埋点、漏报/重复、离线重试、采集器验收或遥测监控 | `game-telemetry-engineer`；指标解释交 `game-data-analyst` |
+| 账号盗用、重放、存档/货币篡改、奖励欺诈或误封申诉 | `game-security-engineer` |
+| 字幕、对比度、重映射、辅助输入、运动敏感或可访问性验收 | `game-accessibility-specialist` + UI/音频/QA |
+| 微信小游戏发现入口、分享、审核、灰度、回滚或拒绝整改 | `wechat-minigame-operator` |
 
 **判断标准**：如果一个问题的答案会改变另一个角色的方案（比如"降画质"同时影响美术和性能），就不要走 E。
 

@@ -8,7 +8,7 @@
   python build_check.py --project . --run --capture g2-slice   # 构建后启动并截图留证
   python build_check.py --project . --capture-only quick-look   # 不构建，只跑起来看一眼
 
-支持: Godot 4 / Unity / Cocos Creator 3.x
+支持: Godot 4 / Unity / Cocos Creator 3.x / Three.js + Vite
 说明:
   - 各引擎 CLI 参数随版本变化，执行前请核对官方文档；--run 失败会如实返回非零退出码。
   - 解析通过不等于跑起来；跑起来不等于看得对。--capture 是唯一产出"我看过"这一步的路径。
@@ -17,12 +17,14 @@
 """
 
 import argparse
+import gzip
 import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -63,6 +65,19 @@ def detect(project: Path):
             if "creator" in data or str(data.get("name", "")).startswith("cocos"):
                 return "cocos"
         except Exception:
+            pass
+    if pkg.exists():
+        try:
+            data = json.loads(pkg.read_text(encoding="utf-8"))
+            dependencies = {
+                **data.get("dependencies", {}),
+                **data.get("devDependencies", {}),
+            }
+            scripts = data.get("scripts", {})
+            has_vite = "vite" in dependencies or (project / "vite.config.js").exists() or (project / "vite.config.ts").exists()
+            if "three" in dependencies and has_vite and isinstance(scripts, dict) and "build" in scripts:
+                return "threejs"
+        except (OSError, ValueError, TypeError):
             pass
     return None
 
@@ -133,6 +148,21 @@ def cmd_unreal(project, preset, out):
     ]
 
 
+def cmd_threejs(project, preset, out):
+    """Return the npm/Vite build command and actionable preflight errors."""
+    pkg = project / "package.json"
+    try:
+        data = json.loads(pkg.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None, ["Three.js 项目缺少 package.json。"]
+    except (OSError, ValueError) as exc:
+        return None, [f"无法读取 package.json: {exc}"]
+    if not isinstance(data.get("scripts"), dict) or not data["scripts"].get("build"):
+        return None, ["package.json 缺少 scripts.build；请配置 Vite 生产构建命令。"]
+    target = out or "dist"
+    return ["npm", "run", "build", "--", "--outDir", str(target)], []
+
+
 def verify(path: Path):
     if not path.exists():
         return False, [f"产物目录不存在: {path}"]
@@ -150,6 +180,86 @@ def verify(path: Path):
         f"产物 {len(files)} 个文件，合计 {total/1024/1024:.2f} MB",
         f"最大文件: {biggest.relative_to(path)} ({biggest.stat().st_size/1024:.1f} KB)",
     ]
+
+
+def report_web_size(project: Path, output: Path):
+    """Describe source and local web payload sizes without changing build files."""
+    class ByteCounter:
+        def __init__(self):
+            self.count = 0
+
+        def write(self, data):
+            self.count += len(data)
+            return len(data)
+
+        def flush(self):
+            pass
+
+        def tell(self):
+            return self.count
+
+    output = output.resolve()
+    excluded_dirs = {".git", "node_modules", ".vite", "dist", "build", "coverage"}
+    source_bytes = 0
+    for current, dirs, names in os.walk(project, topdown=True):
+        current_path = Path(current)
+        dirs[:] = [name for name in dirs
+                   if name not in excluded_dirs
+                   and (current_path / name).resolve() != output]
+        for name in names:
+            path = current_path / name
+            try:
+                resolved = path.resolve()
+                if resolved == output or output in resolved.parents:
+                    continue
+                source_bytes += path.stat().st_size
+            except OSError:
+                continue
+
+    lines = [f"源码目录（排除依赖、缓存和构建目录）: {source_bytes / 1024:.1f} KB"]
+    if not output.exists() or not output.is_dir():
+        lines.append(f"本地发布文件: 输出目录不可用 ({output})")
+        return lines
+
+    files = sorted(path for path in output.rglob("*") if path.is_file())
+    total = 0
+    gzip_total = 0
+    urls = set()
+    url_pattern = re.compile(r"https?://[^\s\"'<>`\\)]+", re.IGNORECASE)
+    uri_identifiers = {"http://www.w3.org/1999/xhtml"}
+    for path in files:
+        try:
+            raw_bytes = path.stat().st_size
+            compressed = ByteCounter()
+            with path.open("rb") as source, gzip.GzipFile(
+                    fileobj=compressed, mode="wb", compresslevel=9, mtime=0) as zipped:
+                shutil.copyfileobj(source, zipped)
+        except OSError:
+            continue
+        except (gzip.BadGzipFile, EOFError):
+            continue
+        total += raw_bytes
+        compressed_bytes = compressed.count
+        gzip_total += compressed_bytes
+        rel = path.relative_to(output).as_posix()
+        lines.append(f"  {rel}: {raw_bytes} B raw / {compressed_bytes} B gzip estimate")
+        if path.suffix.lower() in {".html", ".js", ".css"}:
+            try:
+                text = path.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            for match in url_pattern.findall(text):
+                url = match.rstrip(".,;:!?)]}")
+                if url.lower() not in uri_identifiers:
+                    urls.add(url)
+
+    lines.insert(1, f"本地发布文件: {len(files)} 个，{total} B raw / {gzip_total} B gzip estimate")
+    if urls:
+        lines.append("URL 字符串（不计入本地文件体积；请核对是否触发远程请求）:")
+        lines.extend(f"  {url}" for url in sorted(urls))
+    else:
+        lines.append("外部 URL: 未在 HTML/JS/CSS 中发现")
+    return lines
 
 
 # ---------------------------------------------------------------------------
@@ -309,6 +419,12 @@ def capture_command(engine, project, evidence_dir, scene, frames, capture_cmd):
             "把命令用 --capture-cmd 传进来即可自动留证；否则本步记为 NOT ASSESSED。",
         ], "NOT_ASSESSED"
 
+    if engine == "threejs":
+        return None, [
+            "Three.js 网页工程需要运行 Vite 预览并用 Playwright 或浏览器自动化截图；本脚本不内置浏览器。",
+            "可用 --capture-cmd 提供启动与截图命令；否则截图步骤为 NOT ASSESSED。",
+        ], "NOT_ASSESSED"
+
     return None, [f"未知引擎: {engine}"], "NOT_ASSESSED"
 
 
@@ -434,7 +550,7 @@ def run_capture(project: Path, engine, name, scene=None, frames=DEFAULT_FRAMES,
 def main():
     ap = argparse.ArgumentParser(description="构建检查、产物校验与运行留证")
     ap.add_argument("--project", default=".")
-    ap.add_argument("--engine", choices=["auto", "godot", "unity", "cocos", "unreal"], default="auto")
+    ap.add_argument("--engine", choices=["auto", "godot", "unity", "cocos", "unreal", "threejs"], default="auto")
     ap.add_argument("--preset")
     ap.add_argument("--out")
     ap.add_argument("--run", action="store_true")
@@ -445,7 +561,7 @@ def main():
     ap.add_argument("--scene", help="启动直接进入的场景/地图，避免靠菜单点进去")
     ap.add_argument("--frames", type=int, default=DEFAULT_FRAMES,
                     help=f"截图前让引擎渲染的帧数（默认 {DEFAULT_FRAMES}）")
-    ap.add_argument("--capture-cmd", help="自定义启动+截图命令（Unity/Cocos/Unreal 需要）")
+    ap.add_argument("--capture-cmd", help="自定义启动+截图命令（Unity/Cocos/Unreal/Three.js 可用）")
     ap.add_argument("--dry-run", action="store_true", help="只打印命令，不执行")
     args = ap.parse_args()
 
@@ -454,15 +570,20 @@ def main():
         print(f"项目目录不存在: {project}", file=sys.stderr)
         return 1
 
+    engine = args.engine if args.engine != "auto" else detect(project)
     if args.verify:
-        ok, msgs = verify((project / args.verify) if not Path(args.verify).is_absolute() else Path(args.verify))
+        output = (project / args.verify) if not Path(args.verify).is_absolute() else Path(args.verify)
+        ok, msgs = verify(output)
         for m in msgs:
             print(("  OK  " if ok else "  FAIL ") + m)
+        if ok and engine == "threejs":
+            print("\nWeb 体积报告:")
+            for message in report_web_size(project, output):
+                print("  " + message)
         return 0 if ok else 1
 
-    engine = args.engine if args.engine != "auto" else detect(project)
     if not engine:
-        print("无法识别引擎。请显式指定 --engine godot|unity|cocos|unreal", file=sys.stderr)
+        print("无法识别项目。请显式指定 --engine godot|unity|cocos|unreal|threejs", file=sys.stderr)
         return 1
     print(f"引擎: {engine}   项目: {project}")
 
@@ -479,6 +600,8 @@ def main():
         cmd, notes = cmd_unity(project, args.preset, args.out)
     elif engine == "unreal":
         cmd, notes = cmd_unreal(project, args.preset, args.out)
+    elif engine == "threejs":
+        cmd, notes = cmd_threejs(project, args.preset, args.out)
     else:
         cmd, notes = cmd_cocos(project, args.preset, args.out)
 
@@ -492,6 +615,8 @@ def main():
     if not args.run:
         if engine == "godot" and not cmd:
             return 1
+        if engine == "threejs" and not cmd:
+            return 1
         if args.capture:
             print("\n（--capture 需要配合 --run，或使用 --capture-only）")
         print("\n（未执行。加 --run 实际构建）")
@@ -502,10 +627,15 @@ def main():
         return 1
 
     print("\n执行中…")
+    run_cmd = cmd
+    if engine == "threejs" and os.name == "nt":
+        # Windows installs npm as npm.cmd; PowerShell's npm.ps1 is not directly
+        # executable through Python's subprocess command lookup.
+        run_cmd = [shutil.which("npm.cmd") or "npm.cmd", *cmd[1:]]
     try:
-        proc = subprocess.run(cmd, cwd=str(project), timeout=1800)
+        proc = subprocess.run(run_cmd, cwd=str(project), timeout=1800)
     except FileNotFoundError:
-        print(f"可执行文件未找到: {cmd[0]}（检查是否在 PATH）", file=sys.stderr)
+        print(f"可执行文件未找到: {run_cmd[0]}（检查是否在 PATH）", file=sys.stderr)
         return 1
     except subprocess.TimeoutExpired:
         print("构建超时（1800s）", file=sys.stderr)
@@ -514,12 +644,17 @@ def main():
         print(f"构建失败，退出码 {proc.returncode}", file=sys.stderr)
         return proc.returncode
 
-    out_dir = Path(cmd[-1])
+    out_dir = Path((args.out or "dist") if engine == "threejs" else cmd[-1])
     ok, msgs = verify((project / out_dir) if not out_dir.is_absolute() else out_dir)
     for m in msgs:
         print(("  OK  " if ok else "  FAIL ") + m)
     if not ok:
         return 1
+
+    if engine == "threejs":
+        print("\nWeb 体积报告:")
+        for message in report_web_size(project, (project / out_dir) if not out_dir.is_absolute() else out_dir):
+            print("  " + message)
 
     if args.capture:
         print("\n运行留证…")

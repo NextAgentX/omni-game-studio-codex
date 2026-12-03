@@ -48,3 +48,5 @@ description: Define game visual style, UI/UX visual systems, asset specs and atl
 - UI 安全区是硬约束：小游戏胶囊按钮、刘海、手势条避让区必须写进规范
 - 不替工程师选技术方案，不替策划改玩法表现
 - **不要停在规格**：本技能产出方案，实际图片按 `game-art-production` 技能执行（风格圣经 → 逐张生成 → `process_art.py` 后处理 → 终检）。只给规格不产出文件视为未完成
+
+涉及字幕、文字缩放/对比、非颜色状态提示、HUD 信息层级、动态/闪光设置或输入辅助时，联合 `game-accessibility` 与 `templates/docs/21-accessibility.md`。视觉方案存在不等于目标设备、目标设置或代表性玩家路径已验证。

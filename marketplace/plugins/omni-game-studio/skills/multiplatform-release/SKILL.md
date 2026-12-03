@@ -1,11 +1,13 @@
 ---
 name: multiplatform-release
-description: Reference library for multiplatform game engineering — three-engine capability matrix and selection method, platform package and compliance constraints, per-platform release checklists, and project structure conventions for Cocos Creator, Unity and Godot. Use whenever you need concrete platform limits, engine support status, release checklists or project layout guidance.
+description: Reference library for multiplatform game engineering — Cocos/Unity/Godot capability matrix, standalone browser-native Three.js Web guidance, platform package and compliance constraints, per-platform release checklists, and project structure conventions. Use whenever you need concrete platform limits, engine support status, release checklists or project layout guidance.
 ---
 
 # 多引擎多平台工程与发布规范（参考库）
 
 本技能是「全平台游戏开发专家团」的共享参考资料库，覆盖 **Cocos Creator / Unity / Godot** 三引擎与 **微信抖音小游戏、Android、iOS、HarmonyOS、Windows、Web、Linux** 七类分发目标。**Unreal Engine 5 未纳入本矩阵**：其平台支持结论由 `unreal-engineer` 按 UE 大版本 + 目标平台单独评估，并以 Epic 官方文档核实，不套用本文件的三引擎判断。
+
+浏览器原生 Three.js 游戏是单独的 Web 开发路线，参考 `engine-matrix.md` 和 `project-structure.md` 中对应小节；它不属于下方三引擎评分矩阵，也不等同于 Cocos/Unity/Godot/Unreal 导出 Web。
 
 ## 查哪份文件
 

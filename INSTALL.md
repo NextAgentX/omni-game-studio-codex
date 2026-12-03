@@ -1,10 +1,10 @@
-# Omni Game Studio v3.6.1 安装与 AI 素材使用
+# Omni Game Studio v3.7.0 安装与 AI 素材使用
 
-本仓库支持通过 GitHub 插件市场在线安装和升级，也保留本地市场安装方式；包含 20 个技能（15 个游戏制作 + 5 个软著申报）、16 个脚本、14 份文档模板（10 份制作文档 + 4 份软著模板）、三个游戏引擎起步模板，以及 13 个可选角色配置。Unreal Engine 5 有独立技能与角色，但暂未提供起步模板，需由 `unreal-engineer` 生成工程骨架。插件不会自带 API 凭证或保证模型调用额度。
+本仓库支持通过 GitHub 插件市场在线安装和升级，也保留本地市场安装方式；包含 33 个技能（28 个游戏制作 + 5 个软著申报）、16 个脚本、27 份文档模板（23 份制作文档 + 4 份软著模板）、三个游戏引擎起步模板，以及 25 个可选角色配置。本地化、UA/ASO、多人网络、在线后端、遥测、账号安全、可访问性、微信小游戏运营、经济平衡、技术美术、社区运营和可用性试玩等专项按项目需求启用，不新增强制阶段门禁。Unreal Engine 5 有独立技能与角色，但暂未提供起步模板，需由 `unreal-engineer` 生成工程骨架。插件不会自带 API 凭证或保证模型调用额度。
 
 v3.6.0 新增的「软著申报能力线」是可选的独立分支：游戏做完要确权、上架要资质时，用 `copyright-filing` 技能走名称锁死 → 材料生成 → 风险体检 / 小白指导双线并行 → 汇编交付。相关角色（`copyright-filing-lead`、`copyright-material-smith`、`copyright-risk-auditor`、`copyright-guide-designer`）与游戏角色并列，均为可选安装。三个软著脚本只用 Python 标准库，不需要 API key、也不联网；产物是分页文本与 HTML，需按提示转 PDF 后再提交。软著登记是形式审查，脚本只做静态检查，不替代人工核查与官方审查。
 
-制作流程模板新增 `07-production-roadmap.md`、`08-sprint-review.md` 和 `09-milestones.md`，用于路线图、可玩 Sprint 复盘及 G1–G5/运营评审记录。它们补充制作生命周期；文档检查本身不会替代真实构建、测试或签核。
+制作流程补充模板还包括 `10-data-analysis.md` 至 `22-wechat-minigame-operations.md`，用于运营分析、设计期经济账、技术美术与 3D 资产验收、多人联网、本地化/LQA、UA/ASO、社区运营、可用性试玩、遥测实施、在线后端、账号安全、可访问性和微信小游戏运营。它们按需使用，不替代真实服务事务、事件采集、构建、玩家测试、目标设备验证、后台数据或项目签核。
 
 ## 在线安装（推荐）
 
@@ -42,7 +42,11 @@ codex plugin marketplace add NextAgentX/omni-game-studio-codex --ref main
 codex plugin add omni-game-studio@omni-game-studio-plugins
 ```
 
-若当前 Codex 环境尚不支持 Git 市场，可继续使用下方本地安装方式。`subagents/*.toml` 可选安装到 `~/.codex/agents/`；没有子代理时插件仍可工作。
+若当前 Codex 环境尚不支持 Git 市场，可继续使用下方本地安装方式。仓库的 `subagents/*.toml` 提供 25 个可选角色配置，可按需安装到 `~/.codex/agents/`；插件发布 ZIP 只包含插件目录，因此角色文件需从仓库单独获取。没有这些角色时技能和模板仍可直接使用。
+
+## 插件文件与可选角色
+
+插件安装会同步 `skills/`、`templates/`、`scripts/`、`capabilities/capabilities.json` 等文件。仓库根目录的 `subagents/*.toml` 是 25 个可选角色配置，不会随插件 ZIP 自动安装；需要时按角色清单复制到 Codex agents 目录。技能、模板和能力清单不依赖这些角色即可使用。
 
 ## 本地安装（备用）
 

@@ -1,6 +1,6 @@
 ---
 name: game-production-pipeline
-description: Run an end-to-end game production pipeline with hard stage gates — idea to brief, GDD, tech plan, art and audio specs, placeholder assets, a compilable project from templates, build verification, and release plan. Use when the user wants the whole flow from an idea to a shippable build, not just one document.
+description: Run an end-to-end game production pipeline with hard stage gates — idea to brief, GDD, tech plan, art and audio specs, placeholder assets, a compilable project from templates, online backend and telemetry checks, accessibility verification, build validation, and release plan. Use when the user wants the whole flow from an idea to a shippable build, not just one document.
 ---
 
 # 端到端游戏流水线
@@ -16,12 +16,16 @@ description: Run an end-to-end game production pipeline with hard stage gates �
 | 阶段 | 产出 | 负责角色 |
 |------|------|---------|
 | `brief` | `docs/00-brief.md` 立项卡 | 制作人（你自己） |
-| `gdd` | `docs/01-gdd.md` | `game-narrative-designer` |
-| `tech` | `docs/02-tech.md` | `cocos-engineer`、`unity-engineer`、`godot-engineer` 或 `unreal-engineer` |
-| `art` | `docs/03-art.md` + `docs/art-style-bible.md` + 正式美术 + `assets/manifest.json` | `game-art-director` |
+| `gdd` | `docs/01-gdd.md` | `game-narrative-designer`；详细经济模型按需加 `game-economy-designer` |
+| `tech` | `docs/02-tech.md` | `cocos-engineer`、`unity-engineer`、`godot-engineer`、`unreal-engineer` 或浏览器原生项目的 `threejs-engineering`；多人架构按需加 `game-network-architect` |
+| `art` | `docs/03-art.md` + `docs/art-style-bible.md` + 正式美术 + `assets/manifest.json` | `game-art-director`；Shader/VFX/LOD/导入预算按需加 `game-technical-artist` |
 | `audio` | `docs/04-audio.md` + 正式音频 | `game-audio-designer` |
 | `qa` | `docs/05-qa.md` | `game-qa-engineer` |
 | `release` | `docs/06-release.md` | `game-release-operator` |
+
+多语言交付按需使用 `game-localization` 与 `docs/14-localization.md`；UA/ASO 或商店页实验按需使用 `game-growth-marketing` 与 `docs/15-growth-marketing.md`。它们是补充工件，不改变七阶段文档状态门禁；目标构建 LQA、平台后台数据和人工语言/法务签核须有独立证据。
+
+在线服务、遥测、账号安全、可访问性和微信小游戏运营也按产品条件启用：分别使用 `game-online-backend` + `docs/19-online-backend.md`、`game-telemetry-engineering` + `docs/18-telemetry.md`、`game-account-security` + `docs/20-security-anticheat.md`、`game-accessibility` + `docs/21-accessibility.md` 与 `wechat-minigame-operations` + `docs/22-wechat-minigame-operations.md`。它们是补充设计与验收工件，不改变七阶段文档状态门禁；没有实际后端、采集器、代表性玩家或平台后台证据时，只交付设计与未运行状态。
 
 骨架全部在插件的 `templates/docs/`，复制到项目的 `docs/` 再填。**骨架里的 `[TODO]` 不填完，门禁不放行。**
 
@@ -39,6 +43,8 @@ description: Run an end-to-end game production pipeline with hard stage gates �
 | 制作路线图 | 复制 `templates/docs/07-production-roadmap.md` 到 `docs/` |
 | Sprint 计划与复盘 | 复制 `templates/docs/08-sprint-review.md`，每轮记录集成版本、测试和反馈 |
 | 门禁评审 | 复制 `templates/docs/09-milestones.md`，记录 G1–G5 与上线后运营评审 |
+| 专项设计/复盘 | 按需复制 `templates/docs/10-data-analysis.md` 至 `17-usability-playtest.md`；它们不属于强制阶段门禁 |
+| 在线运行能力 | 按需复制 `templates/docs/18-telemetry.md` 至 `22-wechat-minigame-operations.md`；分别覆盖遥测、后端、账号安全、可访问性与微信运营，须记录实际验证 |
 | 正式图后处理 | `python scripts/process_art.py --in raw/x.png --out assets/art/x.png --size 256x64 --key-color "#FFFFFF" --check-nine --nine-slice 24` |
 | AI 动画切帧 | `python scripts/split_sprite_sheet.py --input raw/sheet.png --cols 4 --rows 2 --fps 12 --loop --out-dir assets/animation/run --backup-dir doc/temp/run-frames` |
 | AI 图片 / GIF | `python scripts/gen_ai_image.py --prompt "single game icon" --format png --out assets/art/icon.png --backup-dir doc/temp --dry-run` |
@@ -57,23 +63,24 @@ description: Run an end-to-end game production pipeline with hard stage gates �
 ### 0. 落地工程骨架
 
 ```bash
-cp -r <plugin>/templates/godot4/* .        # 或 unity / cocos3；Unreal 暂无起步模板，见下表
+cp -r <plugin>/templates/godot4/* .        # 或 unity / cocos3 / threejs-web；Unreal 暂无起步模板，见下表
 mkdir -p docs assets/art assets/audio doc/temp
 cp <plugin>/templates/docs/*.md docs/
 cp <plugin>/templates/assets-manifest.json assets/manifest.json
-python scripts/omni_state.py init --root . --engine godot --platforms web,android
+python scripts/omni_state.py init --root . --engine godot --platforms web,android  # Three.js 网页项目用 --engine threejs --platforms web
 python scripts/omni_state.py checkpoint --root . --task "立项" --next "写 brief"
 ```
 
 开工前先读 `.omni/active.md`（若有）：那是上个会话留下的当前任务与卡点，压缩或换会话后比对话可靠。
 
-三个起步模板的成熟度不同，**必须如实告诉用户**；Unreal 方向暂未提供起步模板：
+引擎模板与浏览器原生起步模板定位不同，**必须如实告诉用户**；Unreal 方向暂未提供起步模板：
 
 | 模板 | 状态 | 需要的手动步骤 |
 |------|------|---------------|
 | `godot4` | 可直接运行（已实测导入 + 跑通主场景） | 无 |
 | `unity` | 可打开，场景需生成 | 菜单 Tools ▸ Omni ▸ Create Main Scene |
 | `cocos3` | 代码与配置就绪 | 新建场景 → 挂 `GameRoot` 到 Canvas → 设起始场景 |
+| `threejs-web` | Vite 网页工程，可安装、开发、构建到静态 `dist/` | 安装 Node.js 与依赖；浏览器实机视觉/交互仍需单独验收 |
 | `unreal5` | **暂未提供起步模板** | 由 `unreal-engineer` 生成 .uproject、Source/、Build.cs 与两个 Target.cs |
 
 ### 1. 立项与概念（G1）
@@ -86,7 +93,9 @@ python scripts/omni_state.py checkpoint --root . --task "立项" --next "写 bri
 
 ### 3. 预制作与垂直切片（G2）
 
-按引擎派 `cocos-engineer`、`unity-engineer`、`godot-engineer` 或 `unreal-engineer`；Unreal 方向暂无起步模板，需由 `unreal-engineer` 生成 .uproject、Source/、Build.cs 与两个 Target.cs 骨架（见下表）。要求：先给剖析数据再给优化；分平台构建配置要具体到纹理格式与分包策略。提早实现可玩原型来验证核心循环。
+按项目路线派 `cocos-engineer`、`unity-engineer`、`godot-engineer`、`unreal-engineer` 或浏览器原生工程的 `threejs-engineering`；Unreal 方向暂无起步模板，需由 `unreal-engineer` 生成 .uproject、Source/、Build.cs 与两个 Target.cs 骨架（见下表）。要求：先给剖析数据再给优化；分平台构建配置要具体到纹理格式与分包策略。提早实现可玩原型来验证核心循环。
+
+玩法决策回填 GDD 的玩法验证状态/试玩记录和 G2 里程碑：记录 build/版本、玩家/情境、预设阈值、实际观察、证据路径与局限。没有实际试玩证据时标记 `NOT ASSESSED` 并列出下一步，不把文档完成视为通过。
 
 ### 4. art（正式资源落地）
 
@@ -148,9 +157,19 @@ python scripts/omni_state.py advance --root . --to release            # 无证�
 
 ### 7. 发布与运营
 
-派 `game-release-operator` 出 `docs/06-release.md`。所有平台数字带"以官方最新为准"与复核入口。
+派 `game-release-operator` 出 `docs/06-release.md`。所有平台数字带"以官方最新为准"与复核入口。若项目有埋点或业务数据，按需派 `game-data-analyst` 建立 `docs/10-data-analysis.md`；没有实际数据时先定义事件/指标合同并标注 `not_run`，不写虚构运营结论。
 
-发布后记录线上问题、崩溃/业务指标、玩家反馈和热修复状态，回写下一版本 backlog 与路线图。按需开启下一轮 Sprint；`done` 只代表本轮工件完结，不代表停止运营。
+发布后记录线上问题、崩溃/业务指标、玩家反馈和热修复状态，回写下一版本 backlog 与路线图。有真实数据源时使用 `game-data-analysis` 的指标成熟度和证据流程复盘，更新 `docs/10-data-analysis.md`；无数据或分析未运行时明确标注。按需开启下一轮 Sprint；`done` 只代表本轮工件完结，不代表停止运营。
+
+### 专项设计工件（按项目需求启用）
+
+- 有成长、货币或奖励经济时，策划阶段按需使用 `game-economy-design` 与 `docs/11-economy-balance.md`；缺少规则/输入时保留待确认，不阻塞无关阶段。
+- 有 3D、Shader/VFX 或渲染预算需求时，按需使用 `game-technical-art` 与 `docs/12-technical-art.md`，并由对应引擎工程师核验实现与目标设备表现。
+- 有多人联网需求时，在技术方案中使用 `game-networking-design` 与 `docs/13-networking.md`；实现/API 核验由目标引擎工程师按引擎、包和服务的锁定版本完成。
+
+以上工件是按需补充项；不改变七个文档阶段，也不自动通过 Alpha/Beta/Gold 或 Release。
+
+在线服务、遥测、账号安全、可访问性和微信平台运营也属于按需能力线。先明确产品是否需要账号、持久化状态、价值资产、分析字段、无障碍承诺或微信发行，再调用相应技能；这些工件不替代真实服务事务、采集器验收、代表性玩家任务或平台后台材料。
 
 ## 交付给用户时
 
@@ -182,7 +201,7 @@ build_check 的结果：成功 / 失败 / 未执行；有没有截图，截图�
 
 ## 这套流水线做不到的
 
-- **3D 模型与骨骼动画**：本链路侧重 2D；AI 逐帧结果需要检查并可能需要修图。
+- **3D 模型与骨骼绑定资产生成**：本链路不生成完整模型/绑定；`game-technical-art` 可补预算、导入规范、LOD/Shader/VFX 与引擎验证协作。AI 逐帧结果需要检查并可能需要修图。
 - **AI 音乐与音效**：需要当前可用的生成工具或具备权限的外部服务；程序化合成不等同于 AI 生成。
 - **商用字体**：只能用 OFL 开源字体，商用字体需用户自购授权
 - **替你签名、上架、过审**：只能给清单与排期，不能替你点后台

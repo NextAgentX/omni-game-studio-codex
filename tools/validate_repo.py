@@ -36,6 +36,11 @@ SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SANDBOX_MODES = {"read-only", "workspace-write", "danger-full-access"}
 HARDCODED_KEY = re.compile(r"(sk-[A-Za-z0-9_\-]{20,}|AIza[0-9A-Za-z_\-]{30,})")
+CAPABILITY_REQUIRED_FIELDS = (
+    "skill", "role", "template", "family", "priority", "required_when",
+    "verification_evidence", "status", "depends_on",
+)
+
 REF_TOKEN = re.compile(
     r"^(?:(?:references|scripts|templates)/[\w./-]+\.(?:md|py|json|tscn|gd|ts|cs)|\w+/SKILL\.md)$"
 )
@@ -309,6 +314,117 @@ def check_scripts(plugin: Path, root: Path, rep: Reporter) -> None:
         rep.warn("scripts/README.md missing")
 
 
+def check_capabilities(plugin: Path, root: Path, rep: Reporter) -> None:
+    """Validate the machine-readable capability inventory and README counts."""
+    rep.section("capability inventory")
+    path = plugin / "capabilities" / "capabilities.json"
+    data = load_json(path, rep)
+    if data is None:
+        return
+    if data.get("schema") != "omni-capability-inventory/v1":
+        rep.fail(f"{path.relative_to(root)}: unsupported schema {data.get('schema')!r}")
+    counts = data.get("counts")
+    if not isinstance(counts, dict):
+        rep.fail(f"{path.relative_to(root)}: counts must be an object")
+        counts = {}
+    skill_dirs = sorted(p for p in (plugin / "skills").iterdir() if p.is_dir())
+    agent_files = sorted((root / "subagents").glob("*.toml"))
+    doc_files = sorted((plugin / "templates" / "docs").glob("*.md"))
+    actual = {
+        "skills": len(skill_dirs),
+        "subagents": len(agent_files),
+        "production_templates": len(doc_files),
+        "scripts": len(list((plugin / "scripts").glob("*.py"))),
+    }
+    for key, value in actual.items():
+        recorded = counts.get(key)
+        if recorded == value:
+            rep.ok(f"{key} count {value}")
+        else:
+            rep.fail(f"{path.relative_to(root)}: counts.{key}={recorded!r}, repository has {value}")
+    copyright_skills = sum(p.name.startswith(("copyright-", "software-name-")) for p in skill_dirs)
+    game_skills = len(skill_dirs) - copyright_skills
+    copyright_agents = sum(p.stem.startswith("copyright-") for p in agent_files)
+    game_agents = len(agent_files) - copyright_agents
+    for key, value in (
+        ("game_skills", game_skills), ("copyright_skills", copyright_skills),
+        ("game_subagents", game_agents), ("copyright_subagents", copyright_agents),
+        ("copyright_templates", len(list((plugin / "templates" / "copyright").glob("*")))),
+    ):
+        if counts.get(key) == value:
+            rep.ok(f"{key} count {value}")
+        else:
+            rep.fail(f"{path.relative_to(root)}: counts.{key}={counts.get(key)!r}, repository has {value}")
+    if counts.get("document_templates") == counts.get("production_templates", -1) + counts.get("copyright_templates", -1):
+        rep.ok(f"document_templates count {counts.get('document_templates')}")
+    else:
+        rep.fail(f"{path.relative_to(root)}: document_templates must equal production_templates + copyright_templates")
+    capabilities = data.get("optional_capabilities")
+    if not isinstance(capabilities, list) or not capabilities:
+        rep.fail(f"{path.relative_to(root)}: optional_capabilities must be a non-empty list")
+        return
+    seen = set()
+    for index, item in enumerate(capabilities):
+        label = f"{path.relative_to(root)}: optional_capabilities[{index}]"
+        if not isinstance(item, dict):
+            rep.fail(f"{label}: expected an object")
+            continue
+        missing = [field for field in CAPABILITY_REQUIRED_FIELDS if field not in item]
+        if missing:
+            rep.fail(f"{label}: missing {missing}")
+            continue
+        skill = str(item.get("skill", ""))
+        role = str(item.get("role", ""))
+        template = str(item.get("template", ""))
+        if skill in seen:
+            rep.fail(f"{label}: duplicate skill {skill!r}")
+        seen.add(skill)
+        checks = (
+            (plugin / "skills" / skill / "SKILL.md", "skill"),
+            (root / "subagents" / f"{role}.toml", "role"),
+            (plugin / template, "template"),
+            (plugin / str(item.get("verification_evidence", "")), "verification evidence"),
+        )
+        for target, kind in checks:
+            if target.is_file():
+                rep.ok(f"{skill}: {kind} exists")
+            else:
+                rep.fail(f"{label}: {kind} target missing: {target.relative_to(root).as_posix()}")
+        depends = item.get("depends_on")
+        if not isinstance(depends, list) or not depends:
+            rep.fail(f"{label}: depends_on must be a non-empty list")
+        elif not all(isinstance(dep, str) and (plugin / "skills" / dep / "SKILL.md").is_file() for dep in depends):
+            rep.fail(f"{label}: depends_on contains a missing skill")
+        if not str(item.get("required_when", "")).strip():
+            rep.fail(f"{label}: required_when must explain activation")
+        if not str(item.get("status", "")).startswith("implemented_repository"):
+            rep.fail(f"{label}: status must distinguish repository implementation from runtime validation")
+    required_skills = {"game-online-backend", "game-telemetry-engineering", "game-account-security",
+                       "game-accessibility", "wechat-minigame-operations"}
+    missing_skills = sorted(required_skills - seen)
+    if missing_skills:
+        rep.fail(f"{path.relative_to(root)}: required capability skills missing from inventory: {missing_skills}")
+    boundary = ("NOT ASSESSED: repository inventory only; deployed services, collectors, devices, "
+                "representative players, builds, and platform approval require target-project evidence")
+    if boundary in (root / "README.md").read_text(encoding="utf-8") or boundary in (
+        root / "README.zh-CN.md"
+    ).read_text(encoding="utf-8"):
+        rep.ok("runtime boundary is documented")
+    else:
+        rep.fail("README must document the capability inventory runtime boundary")
+    readme_zh = root / "README.zh-CN.md"
+    readme_en = root / "README.md"
+    for readme in (readme_zh, readme_en):
+        if not readme.is_file():
+            continue
+        source = readme.read_text(encoding="utf-8")
+        expected = f"{len(skill_dirs)} " + ("个技能" if readme == readme_zh else "Codex skills")
+        if expected in source:
+            rep.ok(f"{readme.name}: skill count {len(skill_dirs)}")
+        else:
+            rep.fail(f"{readme.name}: skill count is stale; expected {expected}")
+
+
 def check_tests(plugin: Path, root: Path, rep: Reporter) -> None:
     rep.section("tests")
     tests_dir = plugin / "tests"
@@ -367,6 +483,7 @@ def main() -> int:
     version = check_plugin(plugin, rep) if plugin.is_dir() else None
     if plugin.is_dir():
         check_skills(plugin, root, rep)
+        check_capabilities(plugin, root, rep)
         check_scripts(plugin, root, rep)
         check_tests(plugin, root, rep)
     check_subagents(root, rep)

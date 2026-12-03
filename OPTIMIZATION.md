@@ -1,3 +1,15 @@
+# v3.7.0 Expert Method Adoption and Expanded Game Capabilities
+
+- Added five optional capability lines with focused skills, specialist roles, and reviewable templates: `game-telemetry-engineering` / `game-telemetry-engineer` / `18-telemetry.md`; `game-online-backend` / `game-backend-architect` / `19-online-backend.md`; `game-account-security` / `game-security-engineer` / `20-security-anticheat.md`; `game-accessibility` / `game-accessibility-specialist` / `21-accessibility.md`; and `wechat-minigame-operations` / `wechat-minigame-operator` / `22-wechat-minigame-operations.md`.
+- Telemetry implementation is separated from data interpretation: event contracts, SDK/collector boundaries, idempotency, offline retry, consent/redaction, collector acceptance, downstream reconciliation, and monitoring now form their own workflow. Existing analysis must cite the contract and known coverage gaps.
+- Online backend design now covers service/data ownership, server-authoritative writes, durable transactions, purchase and reward callbacks, version compatibility, configuration, backup/restore, and degradation. It remains distinct from real-time multiplayer topology.
+- Account security now covers threat modeling, prevention/detection/response separation, evidence, false-positive review, appeals, rollback, and target-environment validation. It does not promise a detection product or unverified efficacy.
+- Accessibility adds visual, auditory, motor, cognitive, motion/input, and settings pathways. Design support, technical checks, and representative-player validation remain separate evidence classes.
+- WeChat mini-game operations adds platform-entry and sharing maps, review material tracking, staged release/rollback, rejection classification, and authorized post-release analysis without treating remembered platform rules as current fact.
+- Added `capabilities/capabilities.json` and a repository validator that checks capability skills, roles, templates, dependencies, documented counts, and README drift. The inventory proves repository membership only; runtime service, collector, representative-player, device, and platform approval remain unassessed.
+- Expanded orchestrator/pipeline routing, cross-skill handoffs, release/QA/tech templates, plugin metadata, bilingual READMEs, installation guidance, and source-adoption records. The expert source license status remains unverified; only independently synthesized methods were used.
+- Validation for this release: `tools/validate_repo.py`, skill lint, regression tests, manifest parsing, reference checks and `git diff --check` are run before publication. Behavior still requires real project builds, test environments, representative players, devices, telemetry collectors and platform console evidence.
+
 # v3.6.1
 
 本补丁收紧 G2 截图证据校验：`build_check.py` 在采集阶段验证 PNG 签名、图片可解码性与尺寸，拒绝伪造或空白截图；`omni_state.py` 在 receipt 中登记截图 SHA-256 与尺寸，并在证据门禁中核对摘要、尺寸与文件新鲜度，防止截图被篡改后仍被当作有效证据。回归测试新增可解码 PNG 夹具、伪 PNG 拒绝、路径逃逸防护和截图摘要变更用例。发布前校验：validate_repo 69 checks / 0 warnings / 0 errors、skill_lint 20/20 PASS、unittest 38 tests OK。`plugin.json` 版本 3.6.1 与 tag `v3.6.1` 一致，INSTALL 标题与缓存路径示例同步。

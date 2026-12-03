@@ -1,12 +1,12 @@
-# Omni Game Studio v3.6.1
+# Omni Game Studio v3.7.0
 
-面向 Cocos Creator、Unity、Godot 与 Unreal Engine 5 的游戏生产插件，包含设计、独立的 Unity/Godot/Unreal 工程技能、AI 图片、动效、音效、音乐、测试与发布技能。按用户任务选择流程；已有项目不必强制从头建档。Unreal 起步模板暂未提供，由 `unreal-engineer` 生成工程骨架。
+面向 Cocos Creator、Unity、Godot 与 Unreal Engine 5 的游戏生产插件，也包含独立 Three.js 浏览器游戏路线。技能覆盖玩法与经济设计、技术美术与 3D 资产验收、多人联网架构、在线后端、遥测实施与验证、账号安全与反滥用、可访问性、引擎工程、AI 图片/动效/音频、QA 与可用性试玩、社区运营、微信小游戏运营、发行和数据分析。Three.js + Vite 是浏览器原生 Web 工作流，不是第四个完整游戏引擎，也不同于现有引擎导出 Web。对应经济、技术美术、联网、社区、可用性、遥测、后端、安全和可访问性文档是按需补充模板，不新增强制阶段门禁；具体引擎/API 按目标项目版本核验。按用户任务选择流程；已有项目不必强制从头建档。Unreal 起步模板暂未提供，由 `unreal-engineer` 生成工程骨架。
 
 另附一条可选的**软著申报能力线**，用于游戏做完后的确权与上架资质：见下文。
 
 ## 游戏制作流程
 
-完整项目覆盖立项、预制作与垂直切片、迭代 Sprint、Alpha/Beta/Gold、发布和持续运营。七个文档阶段是制作流程中的工件门禁；里程碑必须由实际可玩构建、测试结果和负责人评审确认。新增路线图、Sprint 复盘和里程碑模板，供团队按规模裁剪。
+完整项目覆盖立项、预制作与垂直切片、迭代 Sprint、Alpha/Beta/Gold、发布和持续运营。七个文档阶段是制作流程中的工件门禁；里程碑必须由实际可玩构建、测试结果和负责人评审确认。路线图、Sprint/里程碑复盘、数据分析、经济平衡、技术美术与 3D 资产验收、多人联网、本地化/LQA、UA/ASO、社区运营、可用性试玩、遥测、在线后端、账号安全、可访问性和微信小游戏运营模板按需使用，供团队按规模裁剪。隐私申报字段核对只帮助追溯实现与披露的一致性，不替代项目法务或平台审核。
 
 ## 软著申报能力线
 
@@ -37,6 +37,10 @@ python scripts/copyright_audit.py --root copyright-out --name "星轨塔防游�
 图片、动画和音频的生成质量、循环效果与商用授权均需具体验收；插件不自动断言许可或把占位资源当成正式资源。
 
 Codex 的图像生成技能默认使用内置 `image_gen` 工具，通过 GPT Image 生成或编辑图片，不用 API key；可用性由当前会话决定。[OpenAI 介绍 Codex 使用图像生成技能制作游戏素材](https://openai.com/index/introducing-the-codex-app/)。该工具的文件默认写入 `$CODEX_HOME/generated_images/`；项目素材需先复制原图到项目备份目录，再处理。直接 API 脚本仅在用户选择后调用，另需开发者 API key 和模型权限，可能计费。AI 声效与音乐使用已连接工具或 ElevenLabs API；Image API 的动画结果是 GIF，不是视频剪辑。
+
+## Three.js 浏览器起步工程
+
+`templates/threejs-web/` 提供 Vanilla JavaScript + Three.js + Vite 的轻量浏览器游戏模板，场景用程序化几何体生成，包含键盘/触屏移动、收集计分和重开。运行 `npm install`、`npm run dev`，生产构建使用 `npm run build`，部署静态 `dist/`。`scripts/build_check.py` 可构建并分开报告源目录、发布文件 gzip 估算和 URL 字符串；报告不等于浏览器运行或视觉验收。
 
 ## 本地脚本
 

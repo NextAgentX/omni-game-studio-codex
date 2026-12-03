@@ -49,3 +49,4 @@ description: Cocos Creator 3.x engineering — project architecture, TypeScript 
 - 不替策划改玩法：性能不达标时给"砍什么最省、损失多大"的选项
 - 不替美术定风格：只给资源规格与压缩约束
 - 平台包体与合规数字先查 `multiplatform-release` 技能的 `references/`，不要凭记忆给
+- 多人玩法先用 `game-networking-design` 明确拓扑、权威、状态和弱网验收；本技能再按 Cocos Creator 与项目实际网络库版本核验并实现 Cocos 侧改动
