@@ -146,7 +146,7 @@ python tools/build_agent_packages.py --target pi --out build/agent-packages-pi
 pi install ./build/agent-packages-pi/pi/omni-game-studio-pi
 ```
 
-包提供 canonical skills 与轻量 startup extension；项目级安装要求项目 trust，个人安装使用 Pi package manager。审阅扩展代码后依宿主提示信任项目。检查包/技能在 Pi 中可见。生命周期事件 `session_before_compact`、`session_compact`、`session_compact_failed` 由扩展注册，不改变 compaction。Subagent/task-list 工具是可选 companion packages，本包不含；未安装时 inline 完成并说明不能委派。MCP 配置由用户管理。
+包提供 canonical skills，文件位于安装包根目录 `skills/<name>/SKILL.md`，并附轻量 startup extension；项目级安装要求项目 trust，个人安装使用 Pi package manager。审阅扩展代码后依宿主提示信任项目。检查包/技能在 Pi 中可见。生命周期事件 `session_before_compact`、`session_compact`、`session_compact_failed` 由扩展注册，不改变 compaction。Subagent/task-list 工具是可选 companion packages，本包不含；未安装时 inline 完成并说明不能委派。MCP 配置由用户管理。
 
 更新从已配置 source 重新安装/刷新并重新加载。卸载：`pi remove`，指定安装时配置的 source/package。具体 CLI 参数随 Pi 版本而异，用 `pi --help` 核对。
 
@@ -170,7 +170,7 @@ python tools/build_agent_packages.py --target hermes-agent --out build/agent-pac
 hermes plugins install ./build/agent-packages-hermes-agent/hermes-agent/omni-game-studio --no-enable
 ```
 
-检查原生插件代码与注册信息后，用户明确选择启用：`hermes plugins enable omni-game-studio`。包注册 namespaced、read-only skills；注册 `post_compaction` passive observer。事件在已提交 compaction 后触发且忽略返回值，不能单靠它注入重建上下文。无 agents payload；MCP 由用户配置。使用宿主 skill discovery 检查注册。
+检查原生插件代码与注册信息后，用户明确选择启用：`hermes plugins enable omni-game-studio`。包内技能文件位于插件根目录 `skills/<name>/SKILL.md`，并注册为 namespaced、read-only skills；同时注册 `post_compaction` passive observer。事件在已提交 compaction 后触发且忽略返回值，不能单靠它注入重建上下文。无 agents payload；MCP 由用户配置。使用宿主 skill discovery 检查注册。
 
 更新时重新构建并按 Hermes 的本地插件更新机制重新安装；卸载 `hermes plugins remove omni-game-studio`。Python 插件使用公开注册调用，但要按安装的 Hermes 版本审阅兼容性后再启用；当前未声明版本保证。
 
@@ -178,7 +178,7 @@ hermes plugins install ./build/agent-packages-hermes-agent/hermes-agent/omni-gam
 
 构建：`python tools/build_agent_packages.py --target muse --out build/agent-packages-muse`。先审阅插件和 hook，再用 `/plugins install ./build/agent-packages-muse/muse/omni-game-studio`（或 `muse plugins install`）。检查安装内容；若待批准，用户显式执行 `muse plugins approve omni-game-studio`。
 
-包有 Claude-compatible skills 与 SessionStart hook。将 `.muse/hooks.json` 和 `hooks/session_start.py` 复制到项目同路径；信任 workspace 并在宿主提示时批准 hook。构建不会启用或批准 hook；hook 在信任后由新会话发现。Hook 运行 `python`，需确保宿主可解析；无 MCP payload。技能、hook 支持会因平台/build rollout 变化；部分 workflow/agent 功能也依赖 rollout。Windows 上使用 PowerShell，session messaging 不可用。
+包内技能文件位于插件根目录 `skills/<name>/SKILL.md`，采用 Claude-compatible skills 格式，并附 SessionStart hook。将 `.muse/hooks.json` 和 `hooks/session_start.py` 复制到项目同路径；信任 workspace 并在宿主提示时批准 hook。构建不会启用或批准 hook；hook 在信任后由新会话发现。Hook 运行 `python`，需确保宿主可解析；无 MCP payload。技能、hook 支持会因平台/build rollout 变化；部分 workflow/agent 功能也依赖 rollout。Windows 上使用 PowerShell，session messaging 不可用。
 
 更新重新构建并重新安装插件，按新包替换 hook 文件、重新审核并启动新会话。卸载用 `/plugins` 移除插件，并只删除项目中本包提供的 `.muse/hooks.json` 与 `hooks/session_start.py`。宿主批准和 workspace trust 均由用户控制。
 
