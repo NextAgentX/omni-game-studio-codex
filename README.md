@@ -1,12 +1,12 @@
-# Omni Game Studio for Codex
+# Omni Game Studio
 
-**A practical game-development studio toolkit for Codex.** Plan, build, art-direct, produce assets, engineer, test, and ship games with workflows that adapt to your project and engine.
+**A practical game-development studio toolkit for AI coding agents.** Plan, build, art-direct, produce assets, engineer, test, and ship games with workflows that adapt to your project and engine.
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 [![GitHub stars](https://img.shields.io/github/stars/NextAgentX/omni-game-studio-codex?style=social)](https://github.com/NextAgentX/omni-game-studio-codex/stargazers) [![Issues](https://img.shields.io/github/issues/NextAgentX/omni-game-studio-codex)](https://github.com/NextAgentX/omni-game-studio-codex/issues) [![CI](https://github.com/NextAgentX/omni-game-studio-codex/actions/workflows/ci.yml/badge.svg)](https://github.com/NextAgentX/omni-game-studio-codex/actions/workflows/ci.yml)
 
-Omni Game Studio gives Codex an engine-aware toolkit for game production. It brings together focused skills, optional specialist role prompts, starter projects, document templates, and production scripts for **Cocos Creator, Unity, Godot, Unreal Engine 5, and standalone Three.js browser games**. It also adds an optional software copyright (软著) filing line for rights protection and store submission.
+Omni Game Studio is an engine-aware game-production toolkit for Codex and other supported agent hosts. It brings together focused skills, optional specialist role prompts, starter projects, document templates, and production scripts for **Cocos Creator, Unity, Godot, Unreal Engine 5, and standalone Three.js browser games**. It also adds an optional software copyright (软著) filing line for rights protection and store submission.
 
 Use it for one focused task in an existing game or for a project that is still an idea. The workflow follows your chosen engine and project stage; it does not force an existing project through a from-scratch setup.
 
@@ -98,9 +98,25 @@ State the boundary honestly: Chinese software copyright registration is a **form
 
 Follow [INSTALL.md](INSTALL.md) to install `omni-game-studio` directly from the GitHub marketplace, upgrade it from the latest repository version, or use a local checkout. The guide includes Windows and Unix-like shell examples, migration from the local marketplace, optional specialist profiles, media-generation setup, and the distinction between session tools and API credentials.
 
-#### Other agent tools
+#### Agent hosts and integration
 
-The registry covers 19 install targets, including the 13 expanded harnesses, Claude Code, Codex App, Codex CLI, DSH, WorkBuddy, and TRAE. Eighteen are **packaged**; OpenCode is **install-verified** because a clean session discovered its skills. No target is behavior-verified yet. Codex App and Codex CLI remain separate targets. See [INSTALL.md](INSTALL.md) for install/update/removal, [the adapter matrix](adapters/README.md) for support status, and [compatibility research](docs/research/agent-platform-compatibility.md) for official capability boundaries. WorkBuddy ships Skills only; Expert Team is deferred.
+The adapter registry has 19 install targets:
+
+| Integration route | Agent hosts |
+|---|---|
+| Existing Codex plugin | Codex App, Codex CLI (separate install targets) |
+| Native plugin, extension, or package | Claude Code, Antigravity, Cursor, Devin CLI, Factory Droid, Gemini CLI, GitHub Copilot CLI, Grok Build CLI, Kimi Code, Pi, Qwen Code, Hermes Agent, Muse (Muse Code) |
+| Native skills or project configuration | OpenCode, DeepSeek Harness (DSH), Tencent WorkBuddy, TRAE IDE |
+
+Current evidence: 18 targets are **packaged**; OpenCode is **install-verified** because a clean v2.1.0 session discovered and loaded its skills. No target is **behavior-verified**. `packaged` means the adapter files can be built; it does not establish discovery or correct behavior in every host. WorkBuddy includes individual Skills only; Expert and Expert Team support is deferred. The [adapter matrix](adapters/README.md) has per-host capabilities and caveats, while [compatibility research](docs/research/agent-platform-compatibility.md) records the vendor capability boundaries.
+
+To integrate a host, first choose its target ID in [`adapters/targets.json`](adapters/targets.json). Codex App and Codex CLI use the existing `omni-game-studio` plugin; follow [INSTALL.md](INSTALL.md) for GitHub marketplace or local installation. For another target, build its host package from the repository root, then follow the matching adapter README and the host-specific steps in [INSTALL.md](INSTALL.md):
+
+```bash
+python tools/build_agent_packages.py --target antigravity --out build/agent-packages-antigravity
+```
+
+The target ID and output directory can be changed for the host you chose. Install only the files and paths documented for that host, then apply its trust, consent, enablement, and reload steps. Skills are shared; native agents, hooks, and MCP configuration vary by adapter and are included only where documented. For WorkBuddy, run `python tools/generate_workbuddy_packages.py` before building, then import one `skills/<skill-name>/` bundle at a time.
 
 #### Use it in a game project
 

@@ -1,10 +1,10 @@
-# Omni Game Studio：Codex 游戏制作工作室
+# Omni Game Studio
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 [![GitHub stars](https://img.shields.io/github/stars/NextAgentX/omni-game-studio-codex?style=social)](https://github.com/NextAgentX/omni-game-studio-codex/stargazers) [![Issues](https://img.shields.io/github/issues/NextAgentX/omni-game-studio-codex)](https://github.com/NextAgentX/omni-game-studio-codex/issues) [![CI](https://github.com/NextAgentX/omni-game-studio-codex/actions/workflows/ci.yml/badge.svg)](https://github.com/NextAgentX/omni-game-studio-codex/actions/workflows/ci.yml)
 
-**Omni Game Studio 是面向 Codex 的实用型游戏制作工具集。** 它把策划、工程、美术、音频、测试、发行等专业工作整理成可调用的技能、可选角色提示词、工程模板、文档模板和制作脚本，支持 **Cocos Creator、Unity、Godot、Unreal Engine 5，以及浏览器原生 Three.js 游戏开发**，另附一条可选的**软著申报能力线**，用于游戏做完后的确权与上架资质。
+**Omni Game Studio 是面向多种 AI 编程 Agent 的实用型游戏制作工具集。** 它把策划、工程、美术、音频、测试、发行等专业工作整理成可调用的技能、可选角色提示词、工程模板、文档模板和制作脚本，支持 **Cocos Creator、Unity、Godot、Unreal Engine 5，以及浏览器原生 Three.js 游戏开发**，另附一条可选的**软著申报能力线**，用于游戏做完后的确权与上架资质。
 
 你可以让它处理现有游戏中的单项任务，也可以从一个想法开始推进完整制作流程。它会沿用项目当前引擎和阶段，不会要求已有项目从零建档。
 
@@ -12,7 +12,7 @@
 
 游戏制作跨越策划、程序、美术、音频、QA 和发行。通用编程助手可以处理其中许多工作，但团队仍需要清楚的交接方式、引擎专属建议，以及区分“计划写完”和“游戏实际可运行”的验证流程。
 
-Omni Game Studio 为 Codex 提供这些分工明确的工作流，帮助把需求落实成可评审文档和真实项目改动，同时由开发者决定范围、工具和发行方案。对于已有项目，先从当前引擎和代码库出发，不强制替换成模板。
+Omni Game Studio 将这些分工明确的工作流适配到 Codex 等支持的 Agent 宿主，帮助把需求落实成可评审文档和真实项目改动，同时由开发者决定范围、工具和发行方案。对于已有项目，先从当前引擎和代码库出发，不强制替换成模板。
 
 ### 包含内容
 
@@ -78,9 +78,25 @@ python scripts/copyright_audit.py --root copyright-out --name "星轨塔防游�
 
 按 [INSTALL.md](INSTALL.md) 从 GitHub 插件市场直接安装 `omni-game-studio`，并从仓库在线升级；也可选择本地克隆安装。指南包含 Windows 和类 Unix 命令、从本地市场迁移的方法、可选专业角色、媒体生成配置，以及会话工具与 API 凭证的区别。
 
-#### 其他 Agent 工具
+#### Agent 宿主与集成
 
-注册表覆盖 19 个安装目标，包括 13 个扩展 harness、Claude Code、Codex App、Codex CLI、DSH、WorkBuddy 和 TRAE。其中 18 个为 **packaged**；OpenCode 在干净会话中发现了技能，状态为 **install-verified**。目前没有目标达到 behavior-verified。Codex App 与 Codex CLI 是独立目标。安装、升级和卸载步骤见 [INSTALL.md](INSTALL.md)，支持状态见[适配器矩阵](adapters/README.md)，官方能力边界见[兼容性研究](docs/research/agent-platform-compatibility.md)。WorkBuddy 仅提供 Skills；Expert Team 暂缓。
+适配器注册表目前有 19 个安装目标：
+
+| 集成方式 | Agent 宿主 |
+|---|---|
+| 现有 Codex 插件 | Codex App、Codex CLI（两个独立安装目标） |
+| 原生插件、扩展或包 | Claude Code、Antigravity、Cursor、Devin CLI、Factory Droid、Gemini CLI、GitHub Copilot CLI、Grok Build CLI、Kimi Code、Pi、Qwen Code、Hermes Agent、Muse（Muse Code） |
+| 原生 Skills 或项目配置 | OpenCode、DeepSeek Harness（DSH）、腾讯 WorkBuddy、TRAE IDE |
+
+当前证据状态：18 个目标为 **packaged**；OpenCode 在干净的 v2.1.0 会话中发现并加载了技能，状态为 **install-verified**。目前没有目标达到 **behavior-verified**。`packaged` 只表示适配包可以构建，不代表已验证它能在所有宿主中被发现或正常工作。WorkBuddy 目前只提供逐个导入的 Skills；Expert 和 Expert Team 暂缓。各宿主能力与限制见[适配器矩阵](adapters/README.md)，厂商能力边界见[兼容性研究](docs/research/agent-platform-compatibility.md)。
+
+集成一个宿主时，先在[`适配器注册表`](adapters/targets.json)选择 target ID。Codex App 和 Codex CLI 使用现有 `omni-game-studio` 插件，按 [INSTALL.md](INSTALL.md) 从 GitHub 插件市场或本地安装。其他目标从仓库根目录构建对应宿主包，再按该宿主的适配器 README 和 [INSTALL.md](INSTALL.md) 中的专属步骤安装：
+
+```bash
+python tools/build_agent_packages.py --target antigravity --out build/agent-packages-antigravity
+```
+
+将 `antigravity` 换成所选宿主的 target ID，并为输出目录使用新路径。只安装该宿主文档列出的文件和位置，然后完成对应的信任、授权、启用和重载步骤。各宿主共享技能内容；原生 Agent、hooks 和 MCP 配置因适配器而异，只在对应文档说明的宿主中提供。集成 WorkBuddy 时，先运行 `python tools/generate_workbuddy_packages.py`，再构建包，并一次导入一个 `skills/<skill-name>/` 目录。
 
 #### 在游戏项目中使用
 
