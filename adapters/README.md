@@ -15,7 +15,7 @@
 
 ## Status evidence
 
-Use `planned` until the host package is built. `packaged` means a package exists, not that installation or behavior was verified. Advance to `install-verified` only with evidence of a successful install on the named surface. Advance to `behavior-verified` only with a clean-session transcript showing discovery, specialist routing, available role delegation or inline fallback, resolved package resources, and honest reporting of unsupported capabilities. Record evidence alongside the adapter documentation; do not infer behavior from a manifest's presence.
+Use `planned` until the host package is built. `packaged` means a package exists, not that installation or behavior was verified. Advance to `install-verified` only with evidence of a successful install on the named surface. Advance to `behavior-verified` only with a clean-session transcript showing discovery, specialist routing, available role delegation or inline fallback, resolved package resources, and honest reporting of unsupported capabilities. If claiming support for one-sentence full-game requests, also verify that the host enters project intake, routes to the production pipeline, asks only blocking questions, and reports unverified build, device, player, or release checks honestly. Record evidence alongside the adapter documentation; do not infer behavior from a manifest's presence.
 
 Codex App and Codex CLI currently remain `packaged` and point to the existing Codex plugin manifest to preserve the established package and install paths. Do not relocate or replace that package as part of adapter work.
 

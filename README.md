@@ -111,10 +111,13 @@ The registry covers 19 install targets, including the 13 expanded harnesses, Cla
 
 Example requests:
 
+- “Build a 2D roguelite for Android with Godot 4: exploration, combat, collection, and upgrades; keep the MVP to one map and three enemy types. Inspect the project, follow `game-production-pipeline`, ask only questions that block implementation, and record evidence at each stage; mark device, player, or platform checks `NOT ASSESSED` until they have real evidence.”
 - “Review this Godot project and fix the input bug without changing its scene architecture.”
 - “Plan a vertical slice for this Unity game and list the build evidence needed for G2.”
 - “Create an art and audio production plan for the next playable Sprint.”
 - “Run a software copyright filing for this game: lock the name, then produce the source document, manual, risk audit and a beginner guide.”
+
+A one-sentence request can start the full pipeline. The assistant should inspect the project first, infer what it can, and ask only for decisions that block engine choice, scope, compliance, or acceptance. This is a workflow entry point, not a promise of a shippable game without iteration: builds, device behavior, player experience, and platform approval still need real evidence.
 
 ### AI art, animation, and audio
 
@@ -189,7 +192,7 @@ Tagging `vX.Y.Z` runs the release workflow: it re-runs all checks, refuses to pu
 
 ### Limits and verification
 
-- Codex executes work in the project context; this plugin is not a one-click game generator or a hosted game engine.
+- A one-sentence request can start `game-production-pipeline`, but it does not remove requirements clarification, Sprint iteration, or human review. This plugin is not a hosted game engine.
 - A completed document or a passing script check does not prove the game is fun, playable, performant, or accepted by a platform.
 - Run actual builds and tests, inspect generated media in-game, and verify target-device and platform behavior before release.
 - AI model access, API features, pricing, and usage terms depend on the provider and account. Verify current terms before commercial use.
