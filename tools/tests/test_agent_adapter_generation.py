@@ -1,9 +1,13 @@
 import json
 import re
 import tempfile
-import tomllib
 import unittest
 from pathlib import Path
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python < 3.11
+    import tomli as tomllib
 
 from tools.generate_agent_adapter_roles import generate_roles
 

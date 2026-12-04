@@ -58,6 +58,24 @@ class WorkBuddyPackageGenerationTests(unittest.TestCase):
                 self.assertIn('author: "AgentX"', rendered)
                 self.assertEqual(re.fullmatch(r"---\n.*?\n---\n?(.*)", rendered, re.DOTALL).group(1), body)
 
+    def test_generated_resource_trees_exclude_python_cache_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, metadata, output = self._single_skill_fixture(root, "Use scripts/ for source code.")
+            scripts = source.parent / "scripts"
+            cache = scripts / "__pycache__"
+            cache.mkdir(parents=True)
+            (scripts / "keep.py").write_text("print('ok')\n", encoding="utf-8")
+            (scripts / "loose.pyc").write_bytes(b"bytecode")
+            (cache / "cached.cpython-312.pyc").write_bytes(b"cached bytecode")
+
+            generate_skills(source, metadata, output)
+
+            packaged_scripts = output / "demo-skill/scripts"
+            self.assertTrue((packaged_scripts / "keep.py").is_file())
+            self.assertFalse((packaged_scripts / "__pycache__").exists())
+            self.assertFalse((packaged_scripts / "loose.pyc").exists())
+
     def test_generation_replaces_previously_managed_skill_tree_and_refuses_unmarked_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "out"
@@ -134,7 +152,11 @@ class WorkBuddyPackageGenerationTests(unittest.TestCase):
             fresh = Path(tmp) / "skills"
             generate_skills(ROOT / "marketplace/plugins/omni-game-studio/skills", ROOT / "adapters/workbuddy/skill-metadata.json", fresh)
             committed = ROOT / "adapters/workbuddy/generated/skills"
-            snapshot = lambda base: {p.relative_to(base).as_posix(): p.read_bytes() for p in base.rglob("*") if p.is_file()}
+            snapshot = lambda base: {
+                p.relative_to(base).as_posix(): p.read_bytes()
+                for p in base.rglob("*")
+                if p.is_file() and "__pycache__" not in p.parts and p.suffix not in {".pyc", ".pyo"}
+            }
             self.assertEqual(snapshot(committed), snapshot(fresh))
             self.assertTrue(all(path.is_dir() for path in committed.iterdir()))
             self.assertTrue(all(path.is_dir() for path in fresh.iterdir()))

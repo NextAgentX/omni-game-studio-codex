@@ -6,8 +6,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import tomllib
 from pathlib import Path
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python < 3.11
+    import tomli as tomllib
 
 
 class RoleGenerationError(ValueError):
@@ -63,7 +67,8 @@ def generate_roles(source_dir: Path, output_dir: Path, host: str = "claude-code"
     outputs: list[Path] = []
     for name, document in roles:
         destination = output_dir / f"{name}.md"
-        destination.write_text(document, encoding="utf-8", newline="")
+        with destination.open("w", encoding="utf-8", newline="") as output:
+            output.write(document)
         outputs.append(destination)
     return outputs
 

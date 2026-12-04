@@ -1,9 +1,13 @@
 import json
 import re
 import tempfile
-import tomllib
 import unittest
 from pathlib import Path
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python < 3.11
+    import tomli as tomllib
 
 from tools.build_agent_packages import build_packages
 

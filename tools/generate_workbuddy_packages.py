@@ -135,7 +135,12 @@ def _copy_resource(source: Path, allowed_root: Path, destination: Path, bundle_r
                 item.resolve(strict=True).relative_to(resolved_root)
             except (OSError, RuntimeError, ValueError) as exc:
                 raise WorkBuddyGenerationError(f"resource tree escapes its canonical root: {item}") from exc
-        shutil.copytree(source, destination, dirs_exist_ok=False)
+        shutil.copytree(
+            source,
+            destination,
+            dirs_exist_ok=False,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"),
+        )
     else:
         shutil.copyfile(source, destination)
 
@@ -226,7 +231,8 @@ def generate_skills(source_dir: Path, metadata_path: Path, output_dir: Path) -> 
         target_dir = output_dir / name
         target_dir.mkdir(parents=True, exist_ok=True)
         target = target_dir / "SKILL.md"
-        target.write_text(content, encoding="utf-8", newline="\n")
+        with target.open("w", encoding="utf-8", newline="\n") as output:
+            output.write(content)
         # Resolve each referenced resource locally before checking shared plugin resources.
         copied_directories: list[str] = []
         for linked in _resource_links(body):

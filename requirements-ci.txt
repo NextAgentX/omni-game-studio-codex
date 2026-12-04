@@ -1,6 +1,8 @@
-# Test-only dependencies for CI. The shipped scripts stay dependency-free
+# Test-only dependencies for CI. Legacy repository tooling uses tomli when
+# Python's stdlib tomllib is unavailable; shipped plugin scripts stay dependency-free
 # except for Pillow (image processing) and ffmpeg (audio, optional).
 # Pillow 13 requires Python >=3.11, so the legacy 3.9/3.10 matrix rows keep the
 # last compatible line instead of failing at install time.
+tomli>=2.0.1; python_version < "3.11"
 pillow>=13.0.0; python_version >= "3.11"
 pillow>=10.0; python_version < "3.11"
